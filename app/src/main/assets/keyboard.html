@@ -455,6 +455,103 @@ body.lite .es{content-visibility:auto;contain-intrinsic-size:auto 320px}
 #fontMine .tgr,#volBox .tgr{margin-top:8px}
 .st-matte .snd div,.st-glass .snd div{background:var(--tint)}
 
+
+/* ================= настройки: главная + разделы ================= */
+#setPanel .grp.pgoff,#setPanel:not([data-page=""]) #setHome,#setPanel[data-page=""] #setHead{display:none!important}
+#setPanel .grp.solo>.sec:first-of-type{display:none}
+#setPanel .sec.dup{display:none}
+#setPanel.pgin>#setHome,#setPanel.pgin>#setHead,#setPanel.pgin>.grp:not(.pgoff){animation:pgIn .5s var(--spring) backwards}
+#setPanel.pgin>.grp:not(.pgoff){animation-delay:.04s}
+@keyframes pgIn{from{opacity:0;transform:translateX(calc(var(--dir,1) * 34px))}}
+#setHead{display:flex;align-items:center;gap:10px;height:46px;margin:2px 0 2px}
+#setHead .bk{width:40px;height:40px;border-radius:20px;background:var(--fn);color:var(--fnText);display:grid;place-items:center;flex:none;
+  transition:transform .4s var(--spring),border-radius .4s var(--spring)}
+#setHead .bk:active{transform:scale(.88);border-radius:12px}
+#setHead .bk svg{width:22px;height:22px}
+#setHead b{font-size:17px;font-weight:650;letter-spacing:-.1px}
+#setHome{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.heat{padding:10px;border-radius:20px;background:var(--key)}
+.heat canvas{display:block;width:100%}
+.heat small{display:block;font-size:12px;opacity:.6;margin:8px 4px 2px;line-height:1.35}
+.st-matte .heat,.st-glass .heat{background:var(--tint)}
+body.pagemode .heat{border-radius:26px;padding:14px;background:var(--bg)}
+body.pagemode .heat small{font-size:13px}
+.shmain{display:flex;flex-direction:column;gap:6px}
+.shs{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:22px;background:var(--accent);color:var(--onAccent);
+  transition:transform .4s var(--spring),border-radius .4s var(--spring)}
+.shs:active{transform:scale(.97);border-radius:16px}
+.shs>div{flex:1;display:flex;align-items:baseline;gap:8px;min-width:0}
+.shs b{font-size:30px;font-weight:750;line-height:1;letter-spacing:-.5px}
+.shs span{font-size:13px;font-weight:600;opacity:.85}
+.shs em{font-style:normal;font-size:13px;font-weight:700;padding:5px 10px;border-radius:14px;background:color-mix(in srgb,var(--onAccent) 14%,transparent)}
+.shs i{width:20px;height:20px;opacity:.7}
+.shs svg,.shi em svg{width:100%;height:100%}
+.shq{display:flex;gap:6px}
+.shq>div{flex:1;height:54px;border-radius:18px;background:var(--key);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:12px;font-weight:600;transition:background .25s,color .25s,border-radius .5s var(--spring),transform .4s var(--spring)}
+.shq>div svg{width:20px;height:20px}
+.shq>div.on{background:var(--fn);color:var(--fnText);border-radius:27px}
+.shq>div:active{transform:scale(.93)}
+.shl,#setFind{display:flex;flex-direction:column;gap:3px}
+.shi{display:flex;align-items:center;gap:12px;min-height:54px;padding:7px 8px 7px 9px;background:var(--key);border-radius:6px;
+  transition:transform .4s var(--spring),border-radius .4s var(--spring),background .2s}
+.shi:first-child{border-top-left-radius:20px;border-top-right-radius:20px}
+.shi:last-child{border-bottom-left-radius:20px;border-bottom-right-radius:20px}
+.shi:active{transform:scale(.97);border-radius:20px}
+.shi>i{flex:none;width:38px;height:38px;border-radius:13px;background:var(--fn);color:var(--fnText);display:grid;place-items:center}
+.shi>i svg{width:21px;height:21px}
+.shi>div{flex:1;min-width:0}
+.shi b{display:block;font-size:15px;font-weight:600}
+.shi small{display:block;font-size:12px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.shi>em{flex:none;width:18px;height:18px;opacity:.45;margin-right:4px}
+/* у каждого раздела своя форма значка — Material 3 Expressive */
+.shi[data-i=look]>i{border-radius:50%;background:var(--accent);color:var(--onAccent)}
+.shi[data-i=type]>i{border-radius:50% 50% 50% 12px;background:var(--press)}
+.shi[data-i=keys]>i{border-radius:12px 50% 50% 50%}
+.shi[data-i=fx]>i{border-radius:50% 14px;background:var(--accent);color:var(--onAccent)}
+.shi[data-i=phr]>i{border-radius:16px 16px 16px 5px}
+.shi[data-i=priv]>i{border-radius:13px 13px 50% 50%;background:var(--press)}
+.shi[data-i=share]>i{border-radius:50% 50% 14px 50%}
+.st-matte .shi,.st-glass .shi,.st-matte .shq>div,.st-glass .shq>div{background:var(--tint)}
+.st-matte .shq>div.on,.st-glass .shq>div.on{background:var(--fn)}
+.hl{animation:hl 1.6s ease}
+@keyframes hl{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
+.shnone{text-align:center;padding:26px 0;opacity:.6;font-size:15px}
+#setPanel.finding .shmain{display:none}
+.shf{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;border-radius:28px;background:var(--key);margin-bottom:4px}
+.shf svg{width:22px;height:22px;opacity:.6;flex:none}
+.shf input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:16px;color:var(--keyText)}
+.shf input::placeholder{color:var(--keyText);opacity:.5}
+/* страница в приложении — крупнее */
+body.pagemode #setHome{gap:10px;padding-top:0}
+body.pagemode .shmain{gap:10px}
+body.pagemode .shs{padding:22px 18px 22px 24px;border-radius:34px}
+body.pagemode .shs b{font-size:46px}
+body.pagemode .shs span{font-size:15px}
+body.pagemode .shs em{font-size:15px;padding:8px 14px;border-radius:18px}
+body.pagemode .shs i{width:24px;height:24px}
+body.pagemode .shq{gap:8px}
+body.pagemode .shq>div{height:84px;border-radius:28px;font-size:14px;gap:6px}
+body.pagemode .shq>div.on{border-radius:42px;background:var(--accent);color:var(--onAccent)}
+body.pagemode .shq>div svg{width:26px;height:26px}
+body.pagemode .shl,body.pagemode #setFind{gap:4px}
+body.pagemode .shi{min-height:80px;padding:14px 14px 14px 14px;gap:16px;border-radius:10px}
+body.pagemode .shi:first-child{border-top-left-radius:32px;border-top-right-radius:32px}
+body.pagemode .shi:last-child{border-bottom-left-radius:32px;border-bottom-right-radius:32px}
+body.pagemode .shi:only-child{border-radius:32px}
+body.pagemode .shi:active{border-radius:28px}
+body.pagemode .shi>i{width:50px;height:50px;border-radius:17px}
+body.pagemode .shi>i svg{width:26px;height:26px}
+body.pagemode .shi b{font-size:18px}
+body.pagemode .shi small{font-size:14px;margin-top:2px}
+body.pagemode .shi>em{width:22px;height:22px}
+body.pagemode #setHead{height:auto;gap:14px;margin:4px 0 6px}
+body.pagemode #setHead .bk{width:52px;height:52px;border-radius:26px}
+body.pagemode #setHead .bk svg{width:26px;height:26px}
+body.pagemode #setHead b{font-size:28px;font-weight:600;letter-spacing:-.4px}
+body.pagemode .grp.solo .gh{display:none}
+body.pagemode.dark .shi,body.pagemode.dark .shq>div:not(.on),body.pagemode.dark .shf{box-shadow:none}
+
 /* ================= страница настроек в приложении (Material 3 Expressive) ================= */
 body.pagemode{padding:6px 14px 30px;height:auto;min-height:0;overflow:visible;background:transparent;
   font-family:"Google Sans Flex","Google Sans",Roboto,system-ui,sans-serif}
@@ -752,6 +849,13 @@ body.pagemode [data-g=priv] .gi{border-radius:14px 14px 50% 50%;background:var(-
 .ob-glint::after{transform:rotate(90deg)}
 @keyframes obGlint{0%,88%,100%{opacity:0;transform:scale(.3) rotate(0)}93%{opacity:1;transform:scale(1) rotate(45deg)}}
 body.lite #live *{animation:none!important}
+/* 3D-стекло: блик бежит по клавиатуре, когда наклоняешь телефон */
+#sheen{display:none;position:fixed;top:0;bottom:0;left:-100%;width:300%;z-index:6;pointer-events:none;mix-blend-mode:soft-light;opacity:.3;
+  background:linear-gradient(104deg,transparent 38%,rgba(255,255,255,.75) 47%,rgba(255,255,255,.9) 50%,rgba(255,255,255,.75) 53%,transparent 62%);will-change:transform,opacity}
+body.tilt #sheen{display:block}
+body.tilt #keys{transform-origin:50% 60%;will-change:transform}
+body.tilt #bg,body.tilt #live{will-change:transform}
+body.pagemode #sheen{display:none!important}
 #setBtn.spin svg{animation:spinOnce .6s var(--spring)}
 @keyframes spinOnce{to{transform:rotate(120deg)}}
 </style>
@@ -759,6 +863,7 @@ body.lite #live *{animation:none!important}
 <body>
 <div id="bg"></div>
 <div id="live"></div>
+<div id="sheen"></div>
 <div id="pv"></div>
 
 <div id="top">
@@ -802,34 +907,36 @@ body.lite #live *{animation:none!important}
   <div id="emoBar"></div>
 </div>
 
-<div id="setPanel" class="hidden">
-  <section class="grp" data-g="stats"><header class="gh"><i class="gi"></i><div><b>Статистика</b><small>сколько ты напечатал</small></div></header>
+<div id="setPanel" class="hidden" data-page="">
+  <div id="setHead"></div>
+  <div id="setHome"></div>
+  <section class="grp" data-g="stats" data-p="stats"><header class="gh"><i class="gi"></i><div><b>Статистика</b><small>сколько ты напечатал</small></div></header>
     <div class="sec">Статистика</div><div id="stats"></div></section>
-  <section class="grp" data-g="look"><header class="gh"><i class="gi"></i><div><b>Внешний вид</b><small>стиль, цвет и тема</small></div></header>
+  <section class="grp" data-g="look" data-p="look"><header class="gh"><i class="gi"></i><div><b>Внешний вид</b><small>стиль, цвет и тема</small></div></header>
     <div class="sec">Стиль</div><div class="stl" id="styles"></div>
     <div class="sec">Цвет</div><div class="sw" id="swatches"></div>
     <div class="sec">Тема</div><div class="seg" id="modeSeg"></div><div id="sched" class="rows"></div></section>
-  <section class="grp" data-g="bg"><header class="gh"><i class="gi"></i><div><b>Фон</b><small>своё фото или живой фон</small></div></header>
+  <section class="grp" data-g="bg" data-p="look"><header class="gh"><i class="gi"></i><div><b>Фон</b><small>своё фото или живой фон</small></div></header>
     <div class="sec">Фон</div><div class="bgr" id="bgRow"></div><div id="blurBox"></div>
     <div class="sec sec2">Живой фон</div><div class="seg" id="liveSeg"></div></section>
-  <section class="grp" data-g="size"><header class="gh"><i class="gi"></i><div><b>Размер клавиш</b><small>от мини до больших</small></div></header>
+  <section class="grp" data-g="size" data-p="keys"><header class="gh"><i class="gi"></i><div><b>Размер клавиш</b><small>от мини до больших</small></div></header>
     <div class="sec">Размер клавиш</div><div class="seg" id="sizeSeg"></div>
-    <div class="sec sec2">Одной рукой</div><div class="seg" id="oneSeg"></div></section>
-  <section class="grp" data-g="phr"><header class="gh"><i class="gi"></i><div><b>Быстрые фразы</b><small>кнопка 💬 на клавиатуре</small></div></header>
+    <div class="sec sec2">Одной рукой</div><div class="seg" id="oneSeg"></div><div id="keyx" class="rows"></div></section>
+  <section class="grp" data-g="phr" data-p="phr"><header class="gh"><i class="gi"></i><div><b>Быстрые фразы</b><small>кнопка 💬 на клавиатуре</small></div></header>
     <div class="sec">Быстрые фразы</div><div id="phrSet" class="rows"></div><div id="phrAdd"></div></section>
-  <section class="grp" data-g="t9"><header class="gh"><i class="gi"></i><div><b>Т9 и набор</b><small>подсказки, свайп, автозамена</small></div></header>
+  <section class="grp" data-g="t9" data-p="type"><header class="gh"><i class="gi"></i><div><b>Т9 и набор</b><small>подсказки, свайп, автозамена</small></div></header>
     <div class="sec">Т9</div><div id="t9" class="rows"></div></section>
-  <section class="grp" data-g="sound"><header class="gh"><i class="gi"></i><div><b>Звук клавиш</b><small>готовые или свой файл</small></div></header>
+  <section class="grp" data-g="sound" data-p="keys"><header class="gh"><i class="gi"></i><div><b>Звук клавиш</b><small>готовые или свой файл</small></div></header>
     <div class="sec">Звук клавиш</div><div class="snd" id="sounds"></div><div id="volBox" class="rows"></div></section>
-  <section class="grp" data-g="font"><header class="gh"><i class="gi"></i><div><b>Шрифт</b><small>или загрузи свой .ttf</small></div></header>
+  <section class="grp" data-g="font" data-p="look"><header class="gh"><i class="gi"></i><div><b>Шрифт</b><small>или загрузи свой .ttf</small></div></header>
     <div class="sec">Шрифт</div><div class="fonts" id="fonts"></div><div id="fontMine" class="rows"></div></section>
-  <section class="grp" data-g="fx"><header class="gh"><i class="gi"></i><div><b>Клавиши и эффекты</b><small>цифры, снег и пасхалки</small></div></header>
-    <div class="sec">Клавиши и эффекты</div><div id="fx" class="rows"></div></section>
-  <section class="grp" data-g="priv"><header class="gh"><i class="gi"></i><div><b>Приватность</b><small>инкогнито-режим</small></div></header>
+  <section class="grp" data-g="fx" data-p="fx"><header class="gh"><i class="gi"></i><div><b>Эффекты</b><small>3D-стекло, живой текст, снег</small></div></header>
+    <div class="sec">Эффекты</div><div id="fx" class="rows"></div></section>
+  <section class="grp" data-g="priv" data-p="priv"><header class="gh"><i class="gi"></i><div><b>Приватность</b><small>инкогнито и выученное</small></div></header>
     <div class="sec">Приватность</div><div id="priv" class="rows"></div></section>
-  <section class="grp" data-g="perf"><header class="gh"><i class="gi"></i><div><b>Скорость</b><small>если старый телефон тормозит</small></div></header>
+  <section class="grp" data-g="perf" data-p="fx"><header class="gh"><i class="gi"></i><div><b>Скорость</b><small>если старый телефон тормозит</small></div></header>
     <div class="sec">Скорость</div><div id="perf" class="rows"></div></section>
-  <section class="grp" data-g="share"><header class="gh"><i class="gi"></i><div><b>Темы от комьюнити</b><small>поделись своей темой кодом</small></div></header>
+  <section class="grp" data-g="share" data-p="share"><header class="gh"><i class="gi"></i><div><b>Темы от комьюнити</b><small>поделись своей темой кодом</small></div></header>
     <div class="sec">Темы от комьюнити</div><div id="shareBox"></div></section>
 </div>
 
@@ -1256,7 +1363,7 @@ function computeSug(word) {
   return { list, fix };
 }
 let ctxBefore = '';
-function onWord(w, p, before) { if (before !== undefined) ctxBefore = before; if (!tr.on && !es.on && !ph.on) { prevWord = p || ''; setWord(w); } }
+function onWord(w, p, before) { if (before !== undefined) ctxBefore = before; if (!w && tapBuf.length > 1) tapBuf = []; if (!tr.on && !es.on && !ph.on) { prevWord = p || ''; setWord(w); } }
 let stripExtra = '';
 function setWord(w) {
   if (w.toLowerCase() !== noFix) noFix = '';
@@ -1333,6 +1440,7 @@ $('sugg').addEventListener('click', e => {
     OUT.replace(old.length, nw);
     return;
   }
+  touchCommit(curWord, c.dataset.s);
   learn(c.dataset.s, prevWord);
   OUT.replace(curWord.length, c.dataset.s + ' ');
   if (tr.on) setWord('');
@@ -1341,17 +1449,19 @@ $('sugg').addEventListener('click', e => {
 function pressSpace() {
   if (fixTarget && curWord && fixTarget !== curWord) {
     const orig = curWord, fixed = fixTarget;
+    touchCommit(orig, fixed);
     OUT.replace(curWord.length, fixed + ' ');
     lastCorr = { orig, fixed };
     stat('fix');
     learn(fixed, prevWord);
     const sp = keysEl.querySelector('.space');
     if (sp) { sp.classList.remove('fixed'); void sp.offsetWidth; sp.classList.add('fixed'); }
-  } else { learn(curWord, prevWord); OUT.type(' '); }
+  } else { touchCommit(curWord, curWord); learn(curWord, prevWord); OUT.type(' '); }
 }
 // ⌫ сразу после автозамены — возвращает как было
 function smartBackspace() {
   if (lastCorr) {
+    tapBuf = [];
     const { orig, fixed } = lastCorr;
     lastCorr = null;
     noFix = orig.toLowerCase();
@@ -1692,7 +1802,7 @@ function track(t, isFix) {
   }
   for (const ch of t) {
     if (LETTER_RE.test(ch)) { inWord = true; tail += ch; continue; }
-    if (inWord) { stat('w'); checkEgg(tail); }
+    if (inWord) { stat('w'); checkEgg(tail); checkWords(tail); }
     inWord = false;
     tail += ch;
   }
@@ -1718,10 +1828,104 @@ function renderStats() {
       <div><b>${fmt(s.sw)}</b><span>слов свайпом</span></div>
       <div><b>${fmt(s.emo)}</b><span>эмодзи</span></div>
     </div>
+    <div class="achh">Твои касания ${touchCount() >= 30 ? '· ' + touchCount() + ' нажатий изучено' : ''}</div>
+    <div class="heat">${touchCount() >= 30 ? '<canvas id="heatCv"></canvas><small>Светлее — куда ты жмёшь чаще. Чёрточки — куда смещается палец на каждой букве: туда клавиатура и сдвигает зону нажатия.</small>' : '<small>Попечатай немного — тут появится карта твоих касаний 🎯</small>'}</div>
     <div class="achh">Ачивки · ${ACH.filter(a => (s.ach || {})[a.id]).length} из ${ACH.length}</div>
     <div class="achs">${ACH.map(a => { const got = (s.ach || {})[a.id], [v, max] = a.prog(s);
       return `<div class="${got ? 'got' : ''}"><b>${a.ic}</b><span>${a.name}</span><small>${got ? a.desc : (max > 1 ? fmt(Math.min(v, max)) + ' / ' + fmt(max) : a.desc)}</small></div>`; }).join('')}</div>`;
+  const hc = $('heatCv'); if (hc) requestAnimationFrame(() => drawHeat(hc));
 }
+
+// =====================================================================
+// 3D-СТЕКЛО: наклоняешь телефон — клавиатура чуть поворачивается, фон уходит вглубь, по клавишам бежит блик
+// (датчик работает только пока клавиатура на экране и включена эта настройка)
+// =====================================================================
+let tiltT = [0, 0], tiltC = [0, 0], tiltRaf = 0, tiltDO = false, tiltBase = null;
+function tilt(x, y) { tiltT = [x, y]; if (!tiltRaf && document.body.classList.contains('tilt')) tiltRaf = requestAnimationFrame(tiltStep); }
+function tiltStep() {
+  tiltRaf = 0;
+  tiltC[0] += (tiltT[0] - tiltC[0]) * .2; tiltC[1] += (tiltT[1] - tiltC[1]) * .2;
+  const [x, y] = tiltC;
+  keysEl.style.transform = `perspective(900px) rotateY(${(x * 4.5).toFixed(2)}deg) rotateX(${(-y * 3.5).toFixed(2)}deg)`;
+  const bt = `translate3d(${(-x * 14).toFixed(1)}px,${(-y * 10).toFixed(1)}px,0) scale(1.1)`;
+  $('bg').style.transform = bt;
+  $('live').style.transform = `translate3d(${(-x * 22).toFixed(1)}px,${(-y * 16).toFixed(1)}px,0) scale(1.14)`;
+  const sh = $('sheen');
+  sh.style.transform = `translate3d(${(x * 30 - y * 8).toFixed(1)}%,0,0)`;
+  sh.style.opacity = (.18 + Math.min(.55, Math.hypot(x, y) * .7)).toFixed(3);
+  if (Math.abs(tiltT[0] - x) + Math.abs(tiltT[1] - y) > .003) tiltRaf = requestAnimationFrame(tiltStep);
+}
+function applyTilt() {
+  const on = !!cfg.tilt && !cfg.lite && !MODE;
+  document.body.classList.toggle('tilt', on);
+  if (A.setTilt) A.setTilt(on);
+  else if (on && !tiltDO && window.DeviceOrientationEvent) {          // в браузере (превью) — встроенный датчик
+    tiltDO = true;
+    addEventListener('deviceorientation', e => {
+      if (e.gamma == null) return;
+      if (!tiltBase) tiltBase = [e.gamma, e.beta];
+      tiltBase[0] += (e.gamma - tiltBase[0]) * .02; tiltBase[1] += (e.beta - tiltBase[1]) * .02;
+      tilt(clampN((e.gamma - tiltBase[0]) / 20, -1, 1), clampN((e.beta - tiltBase[1]) / 20, -1, 1));
+    });
+  }
+  if (!on) {
+    cancelAnimationFrame(tiltRaf); tiltRaf = 0; tiltC = [0, 0]; tiltT = [0, 0];
+    keysEl.style.transform = ''; $('bg').style.transform = ''; $('live').style.transform = '';
+  }
+}
+
+// =====================================================================
+// ЖИВОЙ ТЕКСТ: клавиатура реагирует на слова — «огонь», «дождь», «снег», «радуга», «бум»…
+// =====================================================================
+const WORDS_FX = [
+  { re: /(огонь|огонёк|жара|горит|пожар|fire|hot)$/, fx: 'fire' },
+  { re: /(дождь|ливень|дождик|rain|raining)$/, fx: 'rain' },
+  { re: /(снег|холодно|мороз|зима|snow|cold|freezing)$/, fx: 'frost' },
+  { re: /(радуга|rainbow|цвета|pride)$/, fx: 'rainbow' },
+  { re: /(бум|бах|взрыв|boom|bang|kaboom)$/, fx: 'boom' },
+  { re: /(землетрясение|трясёт|трясет|страшно|shake|earthquake)$/, fx: 'shake' },
+  { re: /(танцуй|танцуем|вечеринка|тусовка|dance|party)$/, fx: 'dance' },
+  { re: /(магия|волшебство|чудо|magic|wow|вау)$/, fx: 'magic' },
+];
+let wordsAt = -1e9;
+function checkWords(t) {
+  if (!cfg.words || cfg.lite || MODE || !keysEl.animate || keysEl.classList.contains('hidden')) return;
+  if (performance.now() - wordsAt < 3500) return;
+  const low = t.toLowerCase().replace(/ё/g, 'е').replace(/\s+$/, '');
+  for (const w of WORDS_FX) {
+    const m = low.match(new RegExp(w.re.source.replace(/ё/g, 'е')));
+    if (!m) continue;
+    if (m.index > 0 && LETTER_RE.test(low[m.index - 1])) continue;
+    wordsAt = performance.now(); playWords(w.fx); return;
+  }
+}
+function playWords(fx) {
+  const ks = [...keysEl.querySelectorAll('.k')], rows = [...keysEl.querySelectorAll('.row')];
+  const W = innerWidth || 1, H = keysEl.offsetHeight || 1;
+  const pos = k => { const r = rectOf(k); return [(r.left + r.width / 2) / W, (r.top + r.height / 2 - (rectOf(rows[0] || k).top)) / H]; };
+  const run = (k, frames, o) => k.animate(frames, Object.assign({ easing: 'ease-out', fill: 'none' }, o));
+  A.haptic();
+  if (fx === 'fire') for (const k of ks) { const [x, y] = pos(k);
+    run(k, [{ boxShadow: 'inset 0 0 0 0 rgba(255,110,20,0)' }, { boxShadow: 'inset 0 -26px 22px -6px rgba(255,110,20,.95), 0 0 14px rgba(255,120,30,.6)', offset: .35 },
+      { boxShadow: 'inset 0 -16px 18px -8px rgba(255,170,40,.7)', offset: .6 }, { boxShadow: 'inset 0 0 0 0 rgba(255,110,20,0)' }], { duration: 1500, delay: (1 - y) * 380 + Math.random() * 120 }); }
+  if (fx === 'rain') for (const k of ks) { const d = Math.random() * 1300;
+    run(k, [{ transform: 'none', boxShadow: 'inset 0 0 0 0 rgba(80,160,255,0)' }, { transform: 'translateY(3px) scale(.92)', boxShadow: 'inset 0 0 18px 2px rgba(80,160,255,.75)', offset: .25 },
+      { transform: 'none', boxShadow: 'inset 0 0 0 0 rgba(80,160,255,0)' }], { duration: 650, delay: d, easing: SPRING_E() }); }
+  if (fx === 'frost') for (const k of ks) { const [x, y] = pos(k);
+    run(k, [{ boxShadow: 'inset 0 0 0 0 rgba(225,242,255,0)' }, { boxShadow: 'inset 0 0 22px 8px rgba(225,242,255,.85), 0 0 10px rgba(200,230,255,.5)', offset: .3 },
+      { boxShadow: 'inset 0 0 22px 8px rgba(225,242,255,.6)', offset: .7 }, { boxShadow: 'inset 0 0 0 0 rgba(225,242,255,0)' }], { duration: 2200, delay: (Math.abs(x - .5) + y * .4) * 500 }); }
+  if (fx === 'rainbow') for (const k of ks) { const [x, y] = pos(k), h = Math.round(x * 300 + y * 40);
+    run(k, [{ boxShadow: `inset 0 0 0 0 hsla(${h},95%,60%,0)` }, { boxShadow: `inset 0 0 0 40px hsla(${h},95%,60%,.55)`, offset: .3 },
+      { boxShadow: `inset 0 0 0 40px hsla(${h + 60},95%,60%,.4)`, offset: .7 }, { boxShadow: `inset 0 0 0 0 hsla(${h},95%,60%,0)` }], { duration: 1800, delay: x * 500 }); }
+  if (fx === 'boom') for (const k of ks) { const [x, y] = pos(k), dx = (x - .5) * 70, dy = (y - .5) * 50, rot = (Math.random() - .5) * 40;
+    run(k, [{ transform: 'none' }, { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.85)`, offset: .18 }, { transform: 'none' }], { duration: 1100, easing: SPRING_E() }); }
+  if (fx === 'shake') keysEl.animate([0, -10, 9, -8, 7, -5, 4, -2, 0].map((v, i) => ({ translate: `${v}px ${i % 2 ? 2 : -2}px` })), { duration: 700, easing: 'ease-out' });
+  if (fx === 'dance') for (const k of ks) { const [x] = pos(k);
+    run(k, [0, 1, 2, 3, 4, 5, 6].map(i => ({ transform: i % 2 ? `translateY(-7px) rotate(${(x - .5) * 10}deg)` : 'none' })), { duration: 1400, delay: x * 220, easing: 'ease-in-out' }); }
+  if (fx === 'magic') for (const k of ks) { const d = Math.random() * 900;
+    run(k, [{ boxShadow: '0 0 0 0 rgba(255,255,255,0)', filter: 'none' }, { boxShadow: '0 0 16px 3px var(--accent)', filter: 'brightness(1.35)', offset: .3 }, { boxShadow: '0 0 0 0 rgba(255,255,255,0)', filter: 'none' }], { duration: 900, delay: d }); }
+}
+const SPRING_E = () => window.SPRING || 'cubic-bezier(.34,1.56,.64,1)';
 
 // =====================================================================
 // ПАСХАЛКИ: написал "люблю" — летят сердечки, "с днём рождения" — конфетти…
@@ -1892,6 +2096,12 @@ function toast(t) {
   clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
 }
 const LOCAL_ACT = {
+  resetTouch() {
+    if (!touchCount()) return;
+    TOUCH = { k: {}, heat: [], map: TOUCH && TOUCH.map, n: 0 };
+    const v = JSON.stringify(TOUCH); if (A.setKV) A.setKV('touch', v); else store('touch', v);
+    renderSettings();
+  },
   addPhrase() { openPanel(false); openPh(true); },
   addPhraseApp() {
     const i = $('phInput'), t = i && i.value.trim();
@@ -2252,6 +2462,7 @@ $('menuBtn').innerHTML = S('<rect x="4" y="4" width="6.5" height="6.5" rx="2.2"/
 $('menuBtn').addEventListener('click', () => {
   A.haptic();
   if (tr.on) { openTr(false); return; }
+  if (panel === 'set' && setPage) { setGo(''); return; }
   openPanel(panel ? false : 'menu');            // из любой панели — назад к клавишам
 });
 $('menuPanel').addEventListener('click', e => {
@@ -2352,16 +2563,18 @@ const active = new Map();
 
 keysEl.addEventListener('pointerdown', e => {
   e.stopPropagation();
-  const el = e.target.closest('.k') || nearestKey(e.clientX, e.clientY, e.target.closest('.row') || rowAt(e.clientY));
+  let el = e.target.closest('.k') || nearestKey(e.clientX, e.clientY, e.target.closest('.row') || rowAt(e.clientY));
   if (!el) return;
+  el = adaptKey(el, e.clientX, e.clientY);
   e.preventDefault();
   el.classList.add('down');
   if (el.classList.contains('ch')) showPreview(el);
   A.haptic();
   keySound(el.dataset.k);
   // новый палец — сначала допечатываем букву, которую держит предыдущий палец
-  for (const o of active.values()) if (o.pending) { o.pending = false; press(o.k); }
+  for (const o of active.values()) if (o.pending) { o.pending = false; if (!o.space) touchTap(o.el, o.x0, o.y0); press(o.k); }
   const s = { el, k: el.dataset.k, t: 0, r: 0, done: false, at: performance.now(), x0: e.clientX, y0: e.clientY };
+  if (s.k === 'bksp') touchBack();
   active.set(e.pointerId, s);
 
   if (s.k === 'bksp') {
@@ -2446,6 +2659,139 @@ function nearestKey(x, y, row) {
   return best;
 }
 
+// =====================================================================
+// ПОДСТРОЙКА ПОД ПАЛЬЦЫ: клавиатура запоминает, куда ты на самом деле жмёшь
+// каждую букву, и незаметно сдвигает невидимые зоны нажатия.
+// Учится только на словах, которые ты оставил (или которые исправила автозамена).
+// Всё хранится на телефоне.
+// =====================================================================
+let TOUCH = null, touchT = 0, tapBuf = [];
+function touchLoad() {
+  if (TOUCH && !MODE) return TOUCH;
+  try { TOUCH = JSON.parse((A.getKV ? A.getKV('touch') : store('touch')) || 'null'); } catch (e) { TOUCH = null; }
+  if (!TOUCH || typeof TOUCH !== 'object' || !TOUCH.k) TOUCH = { k: {}, heat: [], map: null, n: 0 };
+  return TOUCH;
+}
+function touchSave() {
+  clearTimeout(touchT); touchT = 0;
+  if (!TOUCH || MODE) return;
+  const v = JSON.stringify(TOUCH);
+  if (A.setKV) A.setKV('touch', v); else store('touch', v);
+}
+const touchCount = () => touchLoad().n || 0;
+const isLetterKey = el => el && el.classList.contains('ch') && layer === 'abc' && LETTER_RE.test(el.dataset.k);
+// выбрать клавишу с учётом твоих привычек (только буквы и только когда модель уже уверена)
+function adaptKey(el, x, y) {
+  if (!cfg.adapt || !isLetterKey(el) || es.on) return el;
+  const T = touchLoad(); if ((T.n || 0) < 40) return el;
+  const r0 = rectOf(el);
+  let best = el, bd = Infinity;
+  for (const k of keysEl.querySelectorAll('.k.ch')) {
+    if (!isLetterKey(k)) continue;
+    const r = rectOf(k);
+    if (Math.abs(r.left + r.width / 2 - x) > r.width * 1.6 || Math.abs(r.top + r.height / 2 - y) > r.height * 1.6) continue;
+    const m = T.k[k.dataset.k], conf = m ? Math.min(1, (m.n - 4) / 20) : 0;
+    const ox = conf > 0 ? clampN(m.x, -.38, .38) * conf : 0, oy = conf > 0 ? clampN(m.y, -.3, .3) * conf : 0;
+    const dx = (x - (r.left + r.width / 2 + ox * r.width)) / r.width, dy = (y - (r.top + r.height / 2 + oy * r.height)) / r.height;
+    const d = dx * dx + dy * dy * 1.3 + (k === el ? -.02 : 0);          // небольшое преимущество у клавиши под пальцем
+    if (d < bd) { bd = d; best = k; }
+  }
+  // переключаемся только на соседа и только если палец почти на границе
+  if (best !== el) {
+    const r = rectOf(best);
+    const nx = Math.abs(x - (r0.left + r0.width / 2)) / r0.width, ny = Math.abs(y - (r0.top + r0.height / 2)) / r0.height;
+    if (nx < .22 && ny < .22) return el;
+    if (Math.abs(r.top - r0.top) > r0.height * 1.5 || Math.abs(r.left - r0.left) > r0.width * 1.6) return el;
+  }
+  return best;
+}
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+function touchTap(el, x, y) { if (isLetterKey(el)) tapBuf.push({ k: el.dataset.k, x, y }); if (tapBuf.length > 40) tapBuf.shift(); }
+function touchBack() { tapBuf.pop(); }
+// слово закончено: typed — что напечатали, final — что осталось в тексте
+function touchCommit(typed, final) {
+  const taps = tapBuf; tapBuf = [];
+  if (!cfg.adapt || isIncog() || MODE || !typed || !final) return;
+  const a = Array.from(typed.toLowerCase()), b = Array.from(final.toLowerCase());
+  if (taps.length !== a.length || a.length !== b.length || a.length < 2) return;   // свайп, курсор, вставка — не учимся
+  for (let i = 0; i < a.length; i++) if (taps[i].k !== a[i]) return;
+  const T = touchLoad(), rowsEl = [...keysEl.querySelectorAll('.row')].slice(0, 3);
+  if (!rowsEl.length) return;
+  const box = rowsEl[0].getBoundingClientRect(), bot = rowsEl[rowsEl.length - 1].getBoundingClientRect();
+  const H = bot.bottom - box.top, W = innerWidth;
+  // карта раскладки — чтобы нарисовать тепловую карту в настройках
+  if (!T.map || T.map.lang !== lang || T.map.w !== Math.round(W)) {
+    T.map = { lang, w: Math.round(W), keys: [] };
+    for (const k of keysEl.querySelectorAll('.k')) {
+      const r = rectOf(k); if (r.top > bot.bottom - 2) continue;
+      T.map.keys.push([k.dataset.k.length === 1 ? k.dataset.k : '', +(r.left / W).toFixed(4), +((r.top - box.top) / H).toFixed(4), +(r.width / W).toFixed(4), +(r.height / H).toFixed(4)]);
+    }
+  }
+  for (let i = 0; i < b.length; i++) {
+    const want = keysEl.querySelector(`.k.ch[data-k="${CSS.escape(b[i])}"]`); if (!want) continue;
+    const r = rectOf(want);
+    const dx = (taps[i].x - (r.left + r.width / 2)) / r.width, dy = (taps[i].y - (r.top + r.height / 2)) / r.height;
+    if (Math.abs(dx) > 1.2 || Math.abs(dy) > 1.1) continue;                        // слишком далеко — это не промах, а другое слово
+    const m = T.k[b[i]] || (T.k[b[i]] = { x: 0, y: 0, n: 0 });
+    m.n = Math.min(m.n + 1, 80);
+    m.x += (dx - m.x) / m.n; m.y += (dy - m.y) / m.n;
+    m.x = +m.x.toFixed(4); m.y = +m.y.toFixed(4);
+    T.n = (T.n || 0) + 1;
+    T.heat.push([+(taps[i].x / W).toFixed(3), +((taps[i].y - box.top) / H).toFixed(3), a[i] === b[i] ? 1 : 0]);
+  }
+  if (T.heat.length > 700) T.heat.splice(0, T.heat.length - 600);
+  if (!touchT) touchT = setTimeout(touchSave, 4000);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) touchSave(); });
+// тепловая карта касаний для статистики
+function drawHeat(cv) {
+  const T = touchLoad(), dpr = Math.min(2, devicePixelRatio || 1);
+  const W = cv.clientWidth || 320, H = Math.round(W * .42);
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const fn = cssVar('--fn') || '#ccc', txt = cssVar('--keyText') || '#222', acc = cssVar('--accent') || '#7c4dff';
+  const keys = T.map ? T.map.keys : [];
+  g.font = `600 ${Math.round(W / 26)}px ${cssVar('--font') || 'sans-serif'}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const [c, x, y, w, h] of keys) {
+    g.fillStyle = fn; g.globalAlpha = .55;
+    const rx = x * W + 2, ry = y * H + 2, rw = w * W - 4, rh = h * H - 4;
+    g.beginPath(); g.roundRect(rx, ry, rw, rh, Math.min(rw, rh) * .3); g.fill();
+    if (c) { g.globalAlpha = .5; g.fillStyle = txt; g.fillText(c, rx + rw / 2, ry + rh / 2); }
+  }
+  g.globalAlpha = 1;
+  const hc = document.createElement('canvas'); hc.width = W; hc.height = H;
+  const hg = hc.getContext('2d'); const rad = W / 22;
+  for (const [x, y] of T.heat) {
+    const gr = hg.createRadialGradient(x * W, y * H, 0, x * W, y * H, rad);
+    gr.addColorStop(0, 'rgba(0,0,0,.1)'); gr.addColorStop(.5, 'rgba(0,0,0,.05)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    hg.fillStyle = gr; hg.fillRect(x * W - rad, y * H - rad, rad * 2, rad * 2);
+  }
+  // окрашиваем по плотности: акцент → жёлтый → белый
+  const id = hg.getImageData(0, 0, W, H), d = id.data, ac = hexRgb(acc);
+  for (let i = 0; i < d.length; i += 4) {
+    const a = Math.min(1, d[i + 3] / 255 * 1.6); if (!a) continue;
+    const t = Math.min(1, a * 1.3);
+    d[i] = t < .6 ? ac[0] + (255 - ac[0]) * (t / .6) * .5 : 255; d[i + 1] = t < .6 ? ac[1] + (200 - ac[1]) * (t / .6) * .5 : 200 + (t - .6) * 130; d[i + 2] = t < .6 ? ac[2] : 90 + (t - .6) * 300;
+    d[i + 3] = Math.round(Math.min(.9, a * 1.2) * 255);
+  }
+  hg.putImageData(id, 0, 0);
+  g.drawImage(hc, 0, 0);
+  // стрелки: куда ты смещаешь палец на каждой букве
+  g.strokeStyle = txt; g.fillStyle = txt; g.lineWidth = 1.6; g.globalAlpha = .75;
+  for (const [c, x, y, w, h] of keys) {
+    const m = c && T.k[c]; if (!m || m.n < 8) continue;
+    const cx = (x + w / 2) * W, cy = (y + h / 2) * H, ex = cx + m.x * w * W, ey = cy + m.y * h * H;
+    if (Math.hypot(ex - cx, ey - cy) < 2) continue;
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(ex, ey); g.stroke();
+    g.beginPath(); g.arc(ex, ey, 2.2, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+function hexRgb(c) {
+  const m = c.match(/#([0-9a-f]{6})/i); if (m) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16));
+  const n = c.match(/\d+/g); return n ? n.slice(0, 3).map(Number) : [124, 77, 255];
+}
+
 // клавиатура спряталась посреди нажатия — гасим всё (иначе ⌫ стирает бесконечно)
 // клавиатуру закрыли — сразу сохраняем выученные слова (а не через 1.5 с)
 function udFlush() {
@@ -2487,9 +2833,9 @@ function release(e) {
   clearInterval(s.r);
   if (s.cur) { exitCursor(); }
   else if (s.swipe) { endSwipe(s, e.type === 'pointerup'); }
-  else if (s.pending) { s.pending = false; if (e.type === 'pointerup') press(s.k); }
+  else if (s.pending) { s.pending = false; if (e.type === 'pointerup') { if (!s.space) touchTap(s.el, s.x0, s.y0); press(s.k); } }
   else if (s.pop) { const c = popEl.querySelector('.on'); closePop(); if (c && e.type === 'pointerup') typeChar(c.dataset.c); }
-  else if ((s.el.dataset.alt || s.el.dataset.long || s.el.dataset.pop) && !s.done && e.type === 'pointerup') press(s.k);
+  else if ((s.el.dataset.alt || s.el.dataset.long || s.el.dataset.pop) && !s.done && e.type === 'pointerup') { touchTap(s.el, s.x0, s.y0); press(s.k); }
   const el = s.el, dt = performance.now() - s.at;
   setTimeout(() => el.classList.remove('down', 'pop'), Math.max(0, 90 - dt));
   hidePreview(el);
@@ -2756,13 +3102,13 @@ function press(k) {
       if (tr.on) { if (tr.to === lang) tr.to = lang === 'ru' ? 'en' : 'ru'; renderTr(); }
       break;
     case 'space': pressSpace(); break;
-    case 'enter': if (curWord) learn(curWord, prevWord); OUT.enter(); break;
+    case 'enter': if (curWord) { touchCommit(curWord, curWord); learn(curWord, prevWord); } OUT.enter(); break;
     default: typeChar(k);
   }
 }
 
 function typeChar(c) {
-  if (curWord && /^[.,!?;:)]$/.test(c)) learn(curWord, prevWord);
+  if (curWord && /^[.,!?;:)]$/.test(c)) { touchCommit(curWord, curWord); learn(curWord, prevWord); }
   if (layer === 'abc' && shift) c = c.toUpperCase();
   OUT.type(c);
   if (shift === 1) { shift = 0; applyCase(); }
@@ -2805,6 +3151,7 @@ function openPanel(name) {
   if (name && tr.on) openTr(false);
   if (name && es.on) { es.on = false; $('esBar').classList.add('hidden'); applySize(); }
   if (name && ph.on) { ph.on = false; $('phBar').classList.add('hidden'); }
+  const wasSet = panel === 'set';
   panel = name || false;
   if (panel) { sugList = []; renderSug(); }
   const wasHidden = keysEl.classList.contains('hidden');
@@ -2828,7 +3175,7 @@ function openPanel(name) {
   if (panel === 'phr') renderPhr();
   placeOneBar();
   if (panel === 'emo') showEmoji(); else stopEmoBksp();
-  if (panel === 'set') { const sg = setSig(); if (sg !== lastSetSig) renderSettings(); else renderStats(); }
+  if (panel === 'set') { if (!wasSet && MODE !== 'settings') { setPage = ''; setShow(); } const sg = setSig(); if (sg !== lastSetSig) renderSettings(); else { renderStats(); renderHome(); } }
   if (panel === 'clip' && clipsDirty) renderClips();
   updateChip();
 }
@@ -2966,7 +3313,7 @@ const FONTS = [
 let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
   lite: false, blur: 0, learn: true, predict: true, sound: 'off', vol: 60,
   eggs: true, sched: false, from: 21, to: 7, one: 'off',
-  calc: true, translit: false, incog: false, gest: true, live: 'off',
+  calc: true, translit: false, incog: false, gest: true, live: 'off', adapt: true, tilt: false, words: true, lastSnd: 'click',
   phr: ['Скоро буду!', 'Ок, договорились 👍', 'Перезвоню позже', 'Спасибо!'] };
 const CFG0 = { ...cfg };
 try { Object.assign(cfg, JSON.parse(store('cfg') || '{}')); } catch (e) {}
@@ -2975,7 +3322,7 @@ function reloadCfg() {
   let c = null;
   try { c = JSON.parse(store('cfg') || '{}'); } catch (e) { return; }
   cfg = Object.assign({ ...CFG0 }, c);
-  loadFont(); applyTheme(); applySize(); applySnow(); applySound(); applyOne(); applyLive(); applyIncog();
+  loadFont(); applyTheme(); applySize(); applySnow(); applySound(); applyOne(); applyLive(); applyIncog(); applyTilt();
   lastSig = ''; render();
   if (panel === 'set' || MODE === 'settings') renderSettings();
 }
@@ -3076,22 +3423,26 @@ function renderSettings() {
     `<div class="tgr" data-tg="sugg"><div>Подсказки слов<small>полоска над клавиатурой</small></div><div class="tg ${cfg.sugg ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="swipe"><div>Свайп-набор<small>веди пальцем по буквам</small></div><div class="tg ${cfg.swipe ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="autofix"><div>Автозамена<small>исправляет опечатки по пробелу</small></div><div class="tg ${cfg.autofix ? 'on' : ''}"></div></div>`
-    + `<div class="tgr" data-tg="learn"><div>Учиться на моём письме<small>запоминает твои слова и сленг</small></div><div class="tg ${cfg.learn ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="predict"><div>Следующее слово<small>подсказывает после пробела</small></div><div class="tg ${cfg.predict ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="calc"><div>Калькулятор в тексте 🧮<small>пишешь «90*3» — сверху видно ответ</small></div><div class="tg ${cfg.calc ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="translit"><div>Транслит<small>на английской раскладке: privet → привет</small></div><div class="tg ${cfg.translit ? 'on' : ''}"></div></div>`
-    + `<div class="tgr btn" data-forget>${udSize() ? `Забыть выученное (${udSize()} слов)` : 'Выученных слов пока нет'}</div>`;
-  $('priv').innerHTML = `<div class="tgr" data-tg="incog"><div>Инкогнито 🕶<small>не запоминать слова, буфер и статистику · в паролях включается само</small></div><div class="tg ${cfg.incog ? 'on' : ''}"></div></div>`;
+    + `<div class="tgr" data-tg="gest"><div>Жесты<small>⌫ влево — стереть слово · пробел вниз — спрятать</small></div><div class="tg ${cfg.gest ? 'on' : ''}"></div></div>`
+    + `<div class="tgr" data-tg="adapt"><div>Подстройка под пальцы 🎯<small>учится, куда ты на самом деле жмёшь, — меньше опечаток</small></div><div class="tg ${cfg.adapt ? 'on' : ''}"></div></div>`;
+  $('priv').innerHTML = `<div class="tgr" data-tg="incog"><div>Инкогнито 🕶<small>не запоминать слова, буфер и статистику · в паролях включается само</small></div><div class="tg ${cfg.incog ? 'on' : ''}"></div></div>`
+    + `<div class="tgr" data-tg="learn"><div>Учиться на моём письме<small>запоминает твои слова и сленг</small></div><div class="tg ${cfg.learn ? 'on' : ''}"></div></div>`
+    + `<div class="tgr btn" data-forget>${udSize() ? `Забыть выученное (${udSize()} слов)` : 'Выученных слов пока нет'}</div>`
+    + `<div class="tgr btn" data-act="resetTouch">${touchCount() ? 'Сбросить подстройку под пальцы' : 'Подстройка под пальцы ещё учится'}</div>`;
+  $('keyx').innerHTML = `<div class="tgr" data-tg="digits"><div>Цифры над буквами<small>подписи на верхнем ряду</small></div><div class="tg ${cfg.digits ? 'on' : ''}"></div></div>`;
   $('liveSeg').innerHTML = LIVE_LIST.map(([id, n]) => `<div class="${cfg.live === id ? 'sel' : ''}" data-live="${id}">${n}</div>`).join('');
   $('perf').innerHTML = `<div class="tgr" data-tg="lite"><div>Турбо-режим ⚡<small>без анимаций и теней — если клавиатура лагает</small></div><div class="tg ${cfg.lite ? 'on' : ''}"></div></div>`;
   const blurOk = hasBg || cfg.style === 'glass' || cfg.style === 'matte';
   $('blurBox').innerHTML = blurOk
     ? `<div class="sld"><span>Размытие</span><input type="range" id="blurR" min="0" max="100" step="5" value="${cfg.blur}" style="--p:${cfg.blur}%"><b id="blurV">${cfg.blur}%</b></div>` : '';
   $('fx').innerHTML =
-    `<div class="tgr" data-tg="digits"><div>Цифры над буквами<small>подписи на верхнем ряду</small></div><div class="tg ${cfg.digits ? 'on' : ''}"></div></div>`
+    `<div class="tgr" data-tg="tilt"><div>3D-стекло 📱<small>наклони телефон — клавиши и фон оживают</small></div><div class="tg ${cfg.tilt ? 'on' : ''}"></div></div>`
+    + `<div class="tgr" data-tg="words"><div>Живой текст ✨<small>«огонь», «дождь», «снег»… — клавиатура реагирует</small></div><div class="tg ${cfg.words ? 'on' : ''}"></div></div>`
+    + `<div class="tgr" data-tg="eggs"><div>Пасхалки 🎉<small>«люблю», «с днём рождения», «ахах»…</small></div><div class="tg ${cfg.eggs ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="snow"><div>Снег ❄️<small>новогодний снегопад</small></div><div class="tg ${cfg.snow ? 'on' : ''}"></div></div>`;
-  $('fx').innerHTML += `<div class="tgr" data-tg="gest"><div>Жесты<small>⌫ влево — стереть слово · пробел вниз — спрятать</small></div><div class="tg ${cfg.gest ? 'on' : ''}"></div></div>`;
-  $('fx').innerHTML += `<div class="tgr" data-tg="eggs"><div>Пасхалки 🎉<small>«люблю», «с днём рождения», «ахах»…</small></div><div class="tg ${cfg.eggs ? 'on' : ''}"></div></div>`;
   const hh = h => String(h).padStart(2, '0') + ':00';
   $('sched').innerHTML = `<div class="tgr" data-tg="sched"><div>Тёмная по расписанию<small>${cfg.sched ? 'с ' + hh(cfg.from) + ' до ' + hh(cfg.to) : 'вечером тёмная, днём светлая'}</small></div><div class="tg ${cfg.sched ? 'on' : ''}"></div></div>`
     + (cfg.sched ? `<div class="stp"><span>Тёмная с</span><b data-sch="from,-1">−</b><em>${hh(cfg.from)}</em><b data-sch="from,1">+</b></div>
@@ -3123,6 +3474,8 @@ function renderSettings() {
   $('volBox').innerHTML = cfg.sound !== 'off'
     ? `<div class="sld"><span>Громкость</span><input type="range" id="volR" min="5" max="100" step="5" value="${cfg.vol}" style="--p:${cfg.vol}%"><b id="volV">${cfg.vol}%</b></div>`
       + (sn && A.clearSound ? `<div class="tgr btn" data-act="clearSound">Убрать свой звук</div>` : '') : '';
+  renderHome();
+  setShow();
 }
 setPanel.addEventListener('click', e => {
   const d = e.target.closest('[data-c]'), m = e.target.closest('[data-m]'), f = e.target.closest('[data-f]');
@@ -3173,6 +3526,7 @@ setPanel.addEventListener('click', e => {
     if (tg.dataset.tg === 'digits') { lastSig = ''; render(); }
     if (tg.dataset.tg === 'snow' || tg.dataset.tg === 'lite') { applySnow(); applyLive(true); }
     if (tg.dataset.tg === 'incog') applyIncog();
+    if (tg.dataset.tg === 'tilt' || tg.dataset.tg === 'lite') applyTilt();
     if (tg.dataset.tg === 'calc' || tg.dataset.tg === 'translit') setWord(curWord);
   }
   if (d) cfg.color = d.dataset.c;
@@ -3205,6 +3559,156 @@ setPanel.addEventListener('change', e => {
   if (e.target.id !== 'blurR') return;
   clearTimeout(blurT); store('cfg', JSON.stringify(cfg)); makeFrost(true);
 });
+
+// =====================================================================
+// НАСТРОЙКИ: короткая главная + разделы (вместо одной длинной простыни)
+// =====================================================================
+const SI = {   // значки разделов
+  stats: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
+  look: '<path d="M12 3a9 9 0 0 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="16.5" cy="11" r="1.3"/>',
+  type: '<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>',
+  keys: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  fx: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  phr: '<path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6l-4 4v-4H7a3 3 0 0 1-3-3z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>',
+  priv: '<path d="M3 11c3-1 6-1 9 0s6 1 9 0"/><circle cx="7.5" cy="14.5" r="3"/><circle cx="16.5" cy="14.5" r="3"/><path d="M10.5 14.5h3"/>',
+  share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  snd: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
+  sndOff: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>', chev: '<path d="M9 5l7 7-7 7"/>',
+  find: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+};
+const si = (k, w = 1.9) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg>`;
+const SET_PAGES = [
+  ['look', 'Оформление'], ['type', 'Набор текста'], ['keys', 'Клавиши и звук'], ['fx', 'Эффекты'],
+  ['phr', 'Быстрые фразы'], ['priv', 'Приватность'], ['share', 'Темы от комьюнити'],
+];
+const SET_TITLE = Object.fromEntries([['stats', 'Статистика'], ...SET_PAGES]);
+let setPage = '', setQuery = '';
+function pageSub(id) {
+  const on = (list) => list.filter(([k]) => cfg[k]).map(x => x[1]);
+  if (id === 'look') {
+    const st = (STYLES.find(x => x.id === cfg.style) || STYLES[0]).name;
+    const lv = LIVE[cfg.live] ? (LIVE_LIST.find(x => x[0] === cfg.live) || [0, ''])[1] : hasBg ? 'своё фото' : '';
+    return [st, lv, (FONTS.find(f => f.id === cfg.font) || FONTS[0]).name].filter(Boolean).join(' · ');
+  }
+  if (id === 'type') return on([['swipe', 'свайп'], ['sugg', 'Т9'], ['autofix', 'автозамена'], ['gest', 'жесты'], ['adapt', 'под пальцы']]).join(', ') || 'всё выключено';
+  if (id === 'keys') return (SIZES[cfg.size] || SIZES.m).name + ' · ' + (cfg.sound === 'off' ? 'без звука' : ((SOUNDS.find(x => x[0] === cfg.sound) || [0, 'свой звук'])[1]).toLowerCase());
+  if (id === 'fx') { const l = on([['tilt', '3D-стекло'], ['words', 'живой текст'], ['eggs', 'пасхалки'], ['snow', 'снег']]); return l.join(', ') || 'всё выключено'; }
+  if (id === 'phr') return cfg.phr.length ? cfg.phr.length + ' ' + plural(cfg.phr.length, 'фраза', 'фразы', 'фраз') : 'добавь свои';
+  if (id === 'priv') return cfg.incog ? 'инкогнито включено' : udSize() + ' ' + plural(udSize(), 'выученное слово', 'выученных слова', 'выученных слов');
+  if (id === 'share') return 'поделись темой кодом';
+  return '';
+}
+function renderHome() {
+  const s = stLoad(), today = (s.days[dayKey(new Date())] || { w: 0 }).w, got = ACH.filter(a => (s.ach || {})[a.id]).length;
+  const dark = isDark(), snd = cfg.sound !== 'off';
+  $('setHome').innerHTML =
+    (MODE === 'settings' ? `<label class="shf">${si('find')}<input id="setQ" placeholder="Найти настройку" value="${esc(setQuery)}" autocomplete="off" enterkeyhint="search"></label><div id="setFind"></div>` : '')
+    + `<div class="shmain">
+      <div class="shs" data-go="stats"><div><b>${today}</b><span>${plural(today, 'слово', 'слова', 'слов')} сегодня</span></div>
+        <em>🏆 ${got}/${ACH.length}</em><i>${si('chev', 2.4)}</i></div>
+      <div class="shq">
+        <div data-qk="dark" class="${dark ? 'on' : ''}">${si('moon')}<span>${dark ? 'Тёмная' : 'Светлая'}</span></div>
+        <div data-qk="snd" class="${snd ? 'on' : ''}">${si(snd ? 'snd' : 'sndOff')}<span>${snd ? 'Звук' : 'Без звука'}</span></div>
+        <div data-qk="incog" class="${cfg.incog ? 'on' : ''}">${si('priv')}<span>Инкогнито</span></div>
+      </div>
+      <div class="shl">${SET_PAGES.map(([id, n]) => `<div class="shi" data-go="${id}" data-i="${id}"><i>${si(id)}</i><div><b>${n}</b><small>${esc(pageSub(id))}</small></div><em>${si('chev', 2.2)}</em></div>`).join('')}</div>
+    </div>`;
+  if (setQuery) findSet(setQuery);
+}
+// показать текущую страницу: главная или раздел
+function setShow(dir) {
+  setPanel.dataset.page = setPage;
+  let n = 0;
+  const secs = [...setPanel.querySelectorAll('.grp')], mine = secs.filter(g => g.dataset.p === setPage);
+  for (const g of secs) {
+    const on = g.dataset.p === setPage;
+    g.classList.toggle('pgoff', !on);
+    g.classList.toggle('solo', on && mine.length === 1);
+    const s0 = g.querySelector('.sec'); if (s0) s0.classList.toggle('dup', on && s0.textContent.trim() === SET_TITLE[setPage]);
+    if (on && dir) { g.style.setProperty('--d', (n++) * .05 + 's'); g.classList.remove('in'); void g.offsetWidth; requestAnimationFrame(() => g.classList.add('in')); }
+  }
+  $('setHead').innerHTML = setPage ? `<div class="bk" data-go="">${si('back', 2.4)}</div><b>${SET_TITLE[setPage] || ''}</b>` : '';
+  if (dir) {
+    setPanel.style.setProperty('--dir', dir);
+    setPanel.classList.remove('pgin'); void setPanel.offsetWidth; setPanel.classList.add('pgin');
+    if (MODE !== 'settings') setPanel.scrollTop = 0;
+  }
+  if (MODE === 'settings') try { parent.postMessage({ page: setPage, moved: !!dir }, '*'); } catch (e) {}
+}
+function setGo(p) {
+  if (p === setPage) return;
+  const dir = p ? 1 : -1;
+  setPage = p;
+  if (p === 'stats') renderStats();
+  if (!p) renderHome();
+  setShow(dir);
+}
+// поиск по всем настройкам (в приложении)
+function setIndex() {
+  const out = [];
+  for (const g of setPanel.querySelectorAll('.grp')) {
+    const p = g.dataset.p; if (p === 'stats') continue;
+    const gh = g.querySelector('.gh b'), gs = g.querySelector('.gh small');
+    out.push({ p, el: g, t: gh ? gh.textContent : '', s: gs ? gs.textContent : '' });
+    for (const sec of g.querySelectorAll('.sec')) out.push({ p, el: sec.nextElementSibling || sec, t: sec.textContent, s: SET_TITLE[p] });
+    for (const r of g.querySelectorAll('.tgr:not(.btn)')) {
+      const d = r.firstElementChild; if (!d) continue;
+      const sm = d.querySelector('small');
+      out.push({ p, el: r, t: (d.childNodes[0] || {}).textContent || d.textContent, s: sm ? sm.textContent : '' });
+    }
+  }
+  return out;
+}
+const SYN = { 'тема': 'тёмная светлая цвет', 'цвет': 'тема акцент', 'фон': 'фото обои живой', 'звук': 'громкость щелчок вибрация', 'размер': 'большие маленькие высота',
+  'приватность': 'пароль инкогнито', 'шрифт': 'буквы', 'эффекты': '3d стекло гироскоп', 'т9': 'подсказки автокоррекция' };
+function findSet(q) {
+  const box = $('setFind'); if (!box) return;
+  const norm = x => x.toLowerCase().replace(/ё/g, 'е');
+  q = norm(q.trim());
+  setPanel.classList.toggle('finding', !!q);
+  if (!q) { box.innerHTML = ''; return; }
+  const seen = new Set(), res = [];
+  for (const it of setIndex()) {
+    const key = it.p + '|' + it.t; if (seen.has(key)) continue;
+    const syn = Object.entries(SYN).filter(([k]) => norm(it.t).includes(k)).map(x => x[1]).join(' ');
+    const hay = norm(it.t + ' ' + it.s + ' ' + syn);
+    if (q.split(/\s+/).every(w => hay.includes(w))) { seen.add(key); res.push(it); }
+  }
+  setFound = res;
+  box.innerHTML = res.length
+    ? res.slice(0, 12).map((it, i) => `<div class="shi" data-found="${i}"><i>${si(it.p)}</i><div><b>${esc(it.t.trim())}</b><small>${esc(SET_TITLE[it.p] || '')}</small></div><em>${si('chev', 2.2)}</em></div>`).join('')
+    : `<div class="shnone">Ничего не нашлось 🤷</div>`;
+}
+let setFound = [];
+function flashEl(el) {
+  el.classList.remove('hl'); void el.offsetWidth; el.classList.add('hl');
+  setTimeout(() => {
+    if (MODE === 'settings') { let y = 0; for (let e = el; e && e !== document.body; e = e.offsetParent) y += e.offsetTop; try { parent.postMessage({ y }, '*'); } catch (e) {} }
+    else el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, 80);
+}
+setPanel.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'), qk = e.target.closest('[data-qk]'), fd = e.target.closest('[data-found]');
+  if (go) { A.haptic(); setGo(go.dataset.go); e.stopImmediatePropagation(); return; }
+  if (fd) {
+    A.haptic(); const it = setFound[+fd.dataset.found]; if (!it) return;
+    setQuery = ''; const q = $('setQ'); if (q) q.value = ''; setPanel.classList.remove('finding'); $('setFind').innerHTML = '';
+    setGo(it.p); flashEl(it.el); e.stopImmediatePropagation(); return;
+  }
+  if (qk) {
+    A.haptic(); e.stopImmediatePropagation();
+    const k = qk.dataset.qk;
+    if (k === 'dark') { cfg.sched = false; cfg.mode = isDark() ? 'light' : 'dark'; }
+    if (k === 'snd') { if (cfg.sound !== 'off') { cfg.lastSnd = cfg.sound; cfg.sound = 'off'; } else cfg.sound = cfg.lastSnd && cfg.lastSnd !== 'off' ? cfg.lastSnd : 'click'; applySound(); if (cfg.sound !== 'off' && A.click) setTimeout(() => A.click(0, true), 60); }
+    if (k === 'incog') { cfg.incog = !cfg.incog; applyIncog(); }
+    saveCfg();
+  }
+}, true);
+setPanel.addEventListener('input', e => { if (e.target.id === 'setQ') { setQuery = e.target.value; findSet(setQuery); } });
+// кнопка «назад» телефона в приложении
+window.addEventListener('message', e => { if (e.data === 'back' && setPage) setGo(''); });
 
 // ---------- своё фото на фоне ----------
 let hasBg = false, bgVer = -1;
@@ -3368,7 +3872,7 @@ $('phIco').innerHTML = ICON.phr; $('phOk').innerHTML = ICON.check; $('phClose').
 $('oneFlip').innerHTML = ICON.flip; $('oneOff').innerHTML = ICON.expand;
 $('fntBtn').innerHTML = `<b class="fa">𝒜</b>`;
 $('fntBtn').addEventListener('click', () => { A.haptic(); openPanel(panel === 'fnt' ? false : 'fnt'); });
-applyLive(); applyIncog();
+applyLive(); applyIncog(); applyTilt();
 // тёмная по расписанию: раз в минуту проверяем время
 let lastDark = isDark();
 setInterval(() => { const d = isDark(); if (d !== lastDark) { lastDark = d; applyTheme(); } }, 60000);

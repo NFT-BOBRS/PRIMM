@@ -454,10 +454,31 @@ addEventListener('scroll', onScroll, { passive: true });
 addEventListener('message', e => {
   const d = e.data;
   if (d && typeof d === 'object' && d.h) { $('st').style.height = Math.ceil(d.h) + 'px'; return; }   // высота страницы настроек
+  if (d && typeof d === 'object' && 'page' in d) {                 // перешли в раздел настроек / назад
+    stPage = d.page;
+    if (d.moved) {
+      // прокручиваем так, чтобы заголовок раздела встал сразу под плавающим превью
+      const stTop = $('st').offsetTop, shH = $('sh').offsetHeight;
+      const vis = y => 64 + pvH * (1 - .38 * Math.min(1, Math.max(0, (y - shH + 64) / 260))) + 34;
+      let y = 0; while (y < stTop && stTop - y > vis(y)) y += 2;
+      if (Math.abs(scrollY - y) > 4) window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+    return;
+  }
+  if (d && typeof d === 'object' && typeof d.y === 'number') {      // найденная настройка — прокрутить к ней
+    window.scrollTo({ top: Math.max(0, $('st').offsetTop + d.y - innerHeight * .45), behavior: 'smooth' }); return;
+  }
   if (d !== 'cfg') return;
   sizePreview();
   try { $('pv').contentWindow.postMessage('cfg', '*'); } catch (err) {}
 });
+// кнопка «назад» телефона: из раздела настроек — на главную настроек, из настроек — на главную приложения
+let stPage = '';
+function appBack() {
+  if (tab === 'settings' && stPage) { try { $('st').contentWindow.postMessage('back', '*'); } catch (e) {} stPage = ''; return true; }
+  if (tab === 'settings') { openTab('home'); return true; }
+  return false;
+}
 // вернулись из выбора файла (шрифт/звук/фон) — обновить обе страницы
 const _refresh = refresh;
 refresh = function () {

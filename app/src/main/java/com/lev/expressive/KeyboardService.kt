@@ -6,6 +6,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
@@ -90,6 +94,7 @@ class KeyboardService : InputMethodService() {
     private var trPair = ""
 
     override fun onDestroy() {
+        tiltStop()
         sound.release()
         main.removeCallbacksAndMessages(null)
         web?.destroy()
@@ -229,6 +234,44 @@ class KeyboardService : InputMethodService() {
     override fun onWindowShown() {
         super.onWindowShown()
         wakeWeb()
+        tiltShown = true; tiltStart()
+    }
+
+    override fun onWindowHidden() {
+        tiltShown = false; tiltStop()
+        super.onWindowHidden()
+    }
+
+    // ---- 3D-стекло: наклон телефона (датчик гравитации, только пока клавиатура на экране) ----
+    private var tiltOn = false
+    private var tiltShown = false
+    private var tiltListener: SensorEventListener? = null
+    private val sensors by lazy { getSystemService(Context.SENSOR_SERVICE) as SensorManager }
+    private fun tiltStart() {
+        if (!tiltOn || !tiltShown || tiltListener != null) return
+        val sensor = sensors.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return
+        var bx = Float.NaN; var by = 0f; var fx = 0f; var fy = 0f; var last = 0L
+        val l = object : SensorEventListener {
+            override fun onSensorChanged(e: SensorEvent) {
+                val gx = e.values[0]; val gy = e.values[1]
+                if (bx.isNaN()) { bx = gx; by = gy }
+                bx += (gx - bx) * 0.015f; by += (gy - by) * 0.015f      // как ты держишь телефон — это "ноль"
+                fx += ((gx - bx) - fx) * 0.25f; fy += ((gy - by) - fy) * 0.25f
+                val now = System.currentTimeMillis()
+                if (now - last < 33) return
+                last = now
+                val x = (fx / 3.5f).coerceIn(-1f, 1f); val y = (fy / 3.5f).coerceIn(-1f, 1f)
+                js("window.tilt&&tilt(${"%.3f".format(java.util.Locale.US, -x)},${"%.3f".format(java.util.Locale.US, y)})")
+            }
+            override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+        }
+        tiltListener = l
+        sensors.registerListener(l, sensor, SensorManager.SENSOR_DELAY_GAME)
+    }
+    private fun tiltStop() {
+        tiltListener?.let { sensors.unregisterListener(it) }
+        tiltListener = null
+        js("window.tilt&&tilt(0,0)")
     }
 
     private fun wakeWeb() {
@@ -444,6 +487,7 @@ class KeyboardService : InputMethodService() {
         @JavascriptInterface fun stuck() { main.post { onStuck() } }
         @JavascriptInterface fun hideKb() { main.post { requestHideSelf(0) } }
         @JavascriptInterface fun setIncog(on: Boolean) { incogManual = on }
+        @JavascriptInterface fun setTilt(on: Boolean) { main.post { tiltOn = on; if (on) tiltStart() else tiltStop() } }
 
         // ---- настройки: общие для клавиатуры и приложения ----
         @JavascriptInterface fun getCfg(): String = prefs.getString("cfg", "") ?: ""

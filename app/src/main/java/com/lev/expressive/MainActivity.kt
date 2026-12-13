@@ -74,6 +74,14 @@ class MainActivity : Activity() {
         }
     }
 
+    // «назад»: сначала листаем внутри приложения (раздел настроек → настройки → главная), потом выходим
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (!loaded) { super.onBackPressed(); return }
+        web.evaluateJavascript("(window.appBack && appBack()) ? 'y' : 'n'") { r -> if (r != "\"y\"") finish() }
+    }
+
     // статус-бар и панель навигации в цвет фона
     @Suppress("DEPRECATION")
     private fun paintSystemBars(bg: Int) {
