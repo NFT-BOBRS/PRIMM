@@ -69,7 +69,11 @@ class MainActivity : Activity() {
             if (pick == "settings") startTab = "settings"
             else if (pick != null) {
                 fromKeyboard = true
-                when (pick) { "font" -> pickFile(REQ_FONT); "sound" -> pickFile(REQ_SOUND); else -> pickImage() }
+                when (pick) {
+                    "font" -> pickFile(REQ_FONT); "sound" -> pickFile(REQ_SOUND)
+                    "mic" -> requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_MIC)
+                    else -> pickImage()
+                }
             }
         }
     }
@@ -229,6 +233,16 @@ class MainActivity : Activity() {
     }
 
     @Deprecated("Deprecated in Java")
+    // разрешили микрофон для голосового ввода — возвращаемся туда, где печатали
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_MIC) return
+        val ok = grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
+        android.widget.Toast.makeText(this, if (ok) "Микрофон готов — нажми 🎤 на клавиатуре" else "Без микрофона голосовой ввод не работает",
+            android.widget.Toast.LENGTH_LONG).show()
+        if (fromKeyboard) finish()
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
@@ -273,6 +287,7 @@ class MainActivity : Activity() {
         private const val REQ_BG = 7
         private const val REQ_FONT = 8
         private const val REQ_SOUND = 9
+        private const val REQ_MIC = 10
 
         // уменьшаем фото (до 1440px) и сохраняем в память приложения
         fun saveBackground(ctx: Context, uri: Uri) {

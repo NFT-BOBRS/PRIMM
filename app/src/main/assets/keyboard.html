@@ -789,6 +789,39 @@ body.pagemode [data-g=share] .gi{border-radius:50% 50% 18px 50%;background:var(-
 /* все кнопки — в одной: на верхней панели остаётся только меню */
 #top>#trBtn,#top>#aiBtn,#top>#fntBtn,#top>#phrBtn{display:none}
 /* меню */
+
+/* ================= голосовой ввод ================= */
+#voicePanel{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:2px 4px 4px;animation:fade .25s}
+.vtop{width:100%;display:flex;align-items:center;gap:8px;height:34px}
+.vlang{height:30px;padding:0 12px;border-radius:15px;background:var(--fn);color:var(--fnText);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;
+  transition:transform .4s var(--spring)}
+.vlang:active{transform:scale(.92)}
+.vlang svg{width:16px;height:16px}
+.vst{flex:1;text-align:right;font-size:13px;opacity:.65;padding-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vmid{flex:1;min-height:0;display:grid;place-items:center;width:100%}
+#vBlob{position:relative;width:min(116px,46vh);height:min(116px,46vh);display:grid;place-items:center;--lv:0;transition:transform .5s var(--spring)}
+#vBlob:active{transform:scale(.9)}
+#vBlob .vck{position:absolute;inset:0;width:100%;height:100%;fill:var(--accent);transform:rotate(var(--rot,0deg)) scale(calc(.78 + var(--lv) * .22));
+  transition:transform .18s ease-out,fill .3s}
+#vBlob .vmic{position:relative;width:38%;height:38%;color:var(--onAccent);transition:transform .3s var(--spring)}
+#vBlob .vh{position:absolute;inset:0;border-radius:50%;background:var(--accent);opacity:0;transform:scale(.8);transition:transform .25s ease-out,opacity .25s}
+#voicePanel.on #vBlob .vh1{opacity:.18;transform:scale(calc(.95 + var(--lv) * .45))}
+#voicePanel.on #vBlob .vh2{opacity:.1;transform:scale(calc(1.05 + var(--lv) * .8))}
+#voicePanel:not(.on) #vBlob .vck{fill:var(--fn)}
+#voicePanel:not(.on) #vBlob .vmic{color:var(--fnText)}
+#voicePanel.bad #vBlob .vck{fill:var(--press)}
+.vtxt{width:100%;min-height:22px;max-height:44px;overflow:hidden;text-align:center;font-size:16px;line-height:1.35;padding:2px 10px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vtxt:empty{display:none}
+.vbot{width:100%;display:flex;gap:6px;margin-top:4px}
+.vb{flex:1;height:44px;border-radius:22px;background:var(--fn);color:var(--fnText);display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:14px;font-weight:600;transition:transform .4s var(--spring),border-radius .4s var(--spring)}
+.vb:active{transform:scale(.94);border-radius:14px}
+.vb svg{width:22px;height:22px}
+.vb.pri{flex:1.4;background:var(--accent);color:var(--onAccent)}
+#vDel{flex:.7}
+.st-matte .vb:not(.pri),.st-glass .vb:not(.pri),.st-matte .vlang,.st-glass .vlang{background:var(--tint)}
+
 #menuPanel{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:4px 6px 8px;animation:fade .25s}
 #menuGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 4px}
 .mt{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600;animation:pop .5s var(--spring) backwards}
@@ -885,6 +918,7 @@ body.pagemode #sheen{display:none!important}
   <div class="ib" id="menuBtn"></div>
   <div class="ib" id="clipBtn"></div>
   <div class="ib" id="emoBtn"></div>
+  <div class="ib" id="micBtn"></div>
   <div class="ib" id="trBtn"></div>
   <div class="ib" id="aiBtn"></div>
   <div class="ib" id="fntBtn"></div>
@@ -905,6 +939,12 @@ body.pagemode #sheen{display:none!important}
 </div>
 <div id="phrPanel" class="hidden"><div id="phrList"></div></div>
 <div id="fntPanel" class="hidden"><div id="fntList"></div></div>
+<div id="voicePanel" class="hidden">
+  <div class="vtop"><div class="vlang" id="vLang"></div><div class="vst" id="vSt"></div></div>
+  <div class="vmid"><div id="vBlob"><i class="vh vh1"></i><i class="vh vh2"></i><svg class="vck" viewBox="-50 -50 100 100"><path id="vCk"/></svg><svg class="vmic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div></div>
+  <div class="vtxt" id="vTxt"></div>
+  <div class="vbot"><div class="vb" id="vKbd"></div><div class="vb" id="vDel"></div><div class="vb pri" id="vDone">Готово</div></div>
+</div>
 <div id="menuPanel" class="hidden"><div id="menuGrid"></div><div id="menuQuick"></div></div>
 <div id="oneBar"><div id="oneFlip"></div><div id="oneOff"></div></div>
 <canvas id="egg"></canvas>
@@ -3227,6 +3267,9 @@ function openPanel(name) {
   $('phrBtn').classList.toggle('on', panel === 'phr');
   $('fntPanel').classList.toggle('hidden', panel !== 'fnt');
   $('menuPanel').classList.toggle('hidden', panel !== 'menu');
+  $('voicePanel').classList.toggle('hidden', panel !== 'voice');
+  micBtn.classList.toggle('on', panel === 'voice');
+  if (panel === 'voice') voiceOpen(); else if (vOn || vBusy) voiceOff();
   $('menuBtn').classList.toggle('on', panel === 'menu');
   $('menuBtn').classList.toggle('back', !!panel && panel !== 'menu');
   if (panel === 'menu') renderMenu();
@@ -3247,6 +3290,111 @@ setBtn.addEventListener('click', () => {
   openPanel(panel === 'set' ? false : 'set');
 });
 emoBtn.addEventListener('click', () => { A.haptic(); openPanel(panel === 'emo' ? false : 'emo'); });
+
+// =====================================================================
+// ГОЛОСОВОЙ ВВОД: говоришь — текст сразу появляется в поле. Знаки можно надиктовать словами
+// («запятая», «точка», «вопросительный знак», «новая строка»)
+// =====================================================================
+const micBtn = $('micBtn');
+micBtn.innerHTML = S('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', true);
+micBtn.addEventListener('click', () => { A.haptic(); openPanel(panel === 'voice' ? false : 'voice'); });
+$('vKbd').innerHTML = S('<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>', true);
+$('vDel').innerHTML = ICON.bksp;
+const VLOC = { ru: 'ru-RU', en: 'en-US', uk: 'uk-UA', be: 'be-BY', kk: 'kk-KZ', ky: 'ky-KG', tt: 'tt-RU', es: 'es-ES', de: 'de-DE', fr: 'fr-FR',
+  it: 'it-IT', pt: 'pt-BR', pl: 'pl-PL', cs: 'cs-CZ', sk: 'sk-SK', sr: 'sr-RS', bg: 'bg-BG', ro: 'ro-RO', tr: 'tr-TR', az: 'az-AZ', nl: 'nl-NL',
+  sv: 'sv-SE', fi: 'fi-FI', no: 'nb-NO', da: 'da-DK', hu: 'hu-HU', lt: 'lt-LT', lv: 'lv-LV', et: 'et-EE', el: 'el-GR', ka: 'ka-GE', he: 'iw-IL',
+  ar: 'ar-SA', id: 'id-ID' };
+const VSTATE = {
+  off: 'Нажми и говори', listen: 'Говори…', talk: 'Слушаю…', think: 'Секунду…',
+  perm: 'Нужен доступ к микрофону — нажми на кнопку', nosvc: 'На телефоне нет распознавания речи (нужно приложение Google)',
+  net: 'Нет интернета — для этого языка он нужен', lang: 'Этот язык телефон пока не распознаёт', err: 'Что-то пошло не так — нажми ещё раз',
+};
+const VW = w => new RegExp(`\\s*(?<![\\p{L}])(?:${w})(?![\\p{L}])`, 'giu');
+const VPUNCT = [
+  [VW('вопросительный знак|question mark'), '?'], [VW('восклицательный знак|exclamation mark|exclamation point'), '!'],
+  [VW('запятая|comma'), ','], [VW('точка|full stop|period'), '.'], [VW('двоеточие|colon'), ':'],
+  [VW('новая строка|с новой строки|new line'), '\n'],
+];
+let vOn = false, vBusy = false, vBase = null, vState = 'off', vRot = 0, vRaf = 0, vLv = 0, vLvT = 0;
+function vLangCode() { return VLOC[lang] || 'ru-RU'; }
+function voiceOpen() {
+  $('vLang').innerHTML = ICON.globe + esc(LG().name);
+  $('vTxt').textContent = '';
+  vBase = null;
+  voiceGo();
+}
+function voiceGo() {
+  if (!A.voice) { voiceState('nosvc'); return; }
+  if (A.micOk && !A.micOk()) { voiceState('perm'); return; }
+  vOn = true; vBusy = true; voiceState('listen');
+  A.voice(true, vLangCode());
+}
+function voiceOff() { vOn = false; vBusy = false; if (A.voice) A.voice(false, ''); voiceState('off'); }
+function voiceState(st) {
+  vState = st;
+  if (st === 'off' || st === 'perm' || st === 'nosvc' || st === 'net' || st === 'lang' || st === 'err') { vOn = false; vBusy = false; vBase = null; }
+  const vp = $('voicePanel');
+  vp.classList.toggle('on', vOn);
+  vp.classList.toggle('bad', ['perm', 'nosvc', 'net', 'lang', 'err'].includes(st));
+  $('vSt').textContent = VSTATE[st] || '';
+  if (vOn && !vRaf) vRaf = requestAnimationFrame(vSpin);
+  if (!vOn) voiceLevel(0);
+}
+function voiceLevel(x) { vLvT = +x || 0; if (!vRaf && vOn) vRaf = requestAnimationFrame(vSpin); if (!vOn) { vLv = 0; $('vBlob').style.setProperty('--lv', 0); } }
+// «печенька» Material 3 — крутится и дышит в такт голосу
+function micCookie(n, a) {
+  let d = '';
+  for (let i = 0; i <= 360; i += 3) {
+    const t = i * Math.PI / 180, r = 46 - a + a * Math.cos(n * t);
+    d += (i ? 'L' : 'M') + (r * Math.cos(t)).toFixed(2) + ' ' + (r * Math.sin(t)).toFixed(2);
+  }
+  return d + 'Z';
+}
+$('vCk').setAttribute('d', micCookie(9, 3.2));
+function vSpin() {
+  vRaf = 0;
+  if (!vOn || panel !== 'voice') return;
+  vLv += (vLvT - vLv) * .3;
+  vRot = (vRot + .35 + vLv * 2.2) % 360;
+  const b = $('vBlob'); b.style.setProperty('--lv', vLv.toFixed(3)); b.style.setProperty('--rot', vRot.toFixed(1) + 'deg');
+  vRaf = requestAnimationFrame(vSpin);
+}
+function voiceFormat(t) {
+  for (const [re, p] of VPUNCT) t = t.replace(re, p);
+  t = t.replace(/\s+([,.!?:])/g, '$1').replace(/([,.!?:])(?=[\p{L}\p{N}])/gu, '$1 ').replace(/\n /g, '\n');
+  const base = vBase ?? ctxBefore;
+  const capStart = !base.trim() || /[.!?…\n]\s*$/.test(base);
+  if (capStart) t = t.replace(/^(\s*)(\p{Ll})/u, (m, a, c) => a + up(c));
+  t = t.replace(/([.!?]\s+|\n)(\p{Ll})/gu, (m, a, c) => a + up(c));
+  if (base && !/[\s\n]$/.test(base) && !/^[,.!?:\n]/.test(t)) t = ' ' + t;
+  return t;
+}
+function voiceText(t, fin) {
+  if (vBase === null) vBase = ctxBefore;
+  const out = voiceFormat(t);
+  $('vTxt').textContent = out.trim();
+  if (fin) {
+    const done = /\n$/.test(out) ? out : out + ' ';
+    A.voiceCommit ? A.voiceCommit(done) : OUT.type(done);
+    ctxBefore = (vBase + done).slice(-64);
+    vBase = null;
+    if (!isIncog()) stat('w', (out.match(/[\p{L}\p{N}]+/gu) || []).length);
+  } else if (A.voiceCompose) A.voiceCompose(out);
+}
+$('vBlob').addEventListener('click', () => {
+  A.haptic();
+  if (vState === 'perm') { if (A.askMic) A.askMic(); return; }
+  if (vOn) voiceOff(); else voiceGo();
+});
+$('vLang').addEventListener('click', () => {                // сменить язык прямо тут
+  A.haptic();
+  const L = myLangs(); lang = L[(L.indexOf(lang) + 1) % L.length]; store('lang', lang); render();
+  $('vLang').innerHTML = ICON.globe + esc(LG().name);
+  if (vOn) { A.voice(false, ''); vOn = false; setTimeout(voiceGo, 150); }
+});
+$('vKbd').addEventListener('click', () => { A.haptic(); openPanel(false); });
+$('vDone').addEventListener('click', () => { A.haptic(); openPanel(false); });
+$('vDel').addEventListener('click', () => { A.haptic(); if (vBase === null) deleteWord(); });
 
 // ---------- эмодзи ----------
 emoBtn.innerHTML = S('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.5v.5M15 9.5v.5"/>', true);

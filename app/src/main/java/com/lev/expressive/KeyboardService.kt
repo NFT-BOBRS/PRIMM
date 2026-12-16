@@ -6,6 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
 import android.view.WindowInsets
@@ -100,6 +106,7 @@ class KeyboardService : InputMethodService() {
 
     override fun onDestroy() {
         tiltStop()
+        voiceStop(); sr?.destroy(); sr = null
         sound.release()
         main.removeCallbacksAndMessages(null)
         web?.destroy()
@@ -297,7 +304,87 @@ class KeyboardService : InputMethodService() {
 
     override fun onWindowHidden() {
         tiltShown = false; tiltStop()
+        voiceStop()
         super.onWindowHidden()
+    }
+
+    // ---- голосовой ввод: распознавание речи Android (Google), текст появляется прямо в поле, пока говоришь ----
+    private var sr: SpeechRecognizer? = null
+    private var voiceOn = false
+    private var voiceLang = "ru-RU"
+    private var silent = 0
+    private var lastLvl = 0L
+    private fun micOk() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+    private fun voiceStart(lang: String) {
+        if (!micOk()) { js("voiceState('perm')"); return }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { js("voiceState('nosvc')"); return }
+        voiceLang = lang; voiceOn = true; silent = 0
+        listen()
+    }
+    private fun listen() {
+        if (!voiceOn) return
+        val r = sr ?: try {
+            SpeechRecognizer.createSpeechRecognizer(this).also { sr = it; it.setRecognitionListener(vListener) }
+        } catch (e: Exception) { js("voiceState('nosvc')"); voiceOn = false; return }
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, voiceLang)
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            .putExtra("android.speech.extra.ENABLE_FORMATTING", "quality")      // Android 13+: сам ставит запятые и точки
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1800L)
+        try { r.startListening(i) } catch (e: Exception) { js("voiceState('nosvc')"); voiceOn = false }
+    }
+    private fun voiceStop() {
+        val was = voiceOn
+        voiceOn = false
+        try { sr?.cancel() } catch (e: Exception) {}
+        if (was) { currentInputConnection?.finishComposingText(); js("voiceState('off')") }
+    }
+    private fun firstResult(b: Bundle?): String =
+        b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim() ?: ""
+    private val vListener = object : RecognitionListener {
+        override fun onReadyForSpeech(p: Bundle?) { js("voiceState('listen')") }
+        override fun onBeginningOfSpeech() { silent = 0; js("voiceState('talk')") }
+        override fun onRmsChanged(db: Float) {
+            val now = System.currentTimeMillis()
+            if (now - lastLvl < 60) return
+            lastLvl = now
+            js("voiceLevel(${"%.2f".format(java.util.Locale.US, ((db + 2f) / 12f).coerceIn(0f, 1f))})")
+        }
+        override fun onBufferReceived(b: ByteArray?) {}
+        override fun onEndOfSpeech() { js("voiceState('think')") }
+        override fun onPartialResults(b: Bundle?) {
+            val t = firstResult(b)
+            if (t.isNotEmpty() && voiceOn) js("voiceText(${JSONObject.quote(t)},false)")
+        }
+        override fun onResults(b: Bundle?) {
+            val t = firstResult(b)
+            if (t.isNotEmpty()) js("voiceText(${JSONObject.quote(t)},true)")
+            else currentInputConnection?.finishComposingText()
+            if (voiceOn) main.postDelayed({ listen() }, 80)           // говоришь дальше — слушаем дальше
+        }
+        override fun onError(e: Int) {
+            if (!voiceOn) return
+            when (e) {
+                SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> {
+                    currentInputConnection?.finishComposingText()
+                    if (++silent >= 3) voiceStop() else main.postDelayed({ listen() }, 80)
+                }
+                SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT -> {
+                    try { sr?.cancel() } catch (x: Exception) {}
+                    main.postDelayed({ listen() }, 300)
+                }
+                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> { voiceOn = false; js("voiceState('perm')") }
+                SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> {
+                    voiceOn = false; currentInputConnection?.finishComposingText(); js("voiceState('net')")
+                }
+                12, 13 -> { voiceOn = false; js("voiceState('lang')") }        // язык не поддерживается / не скачан
+                else -> { voiceOn = false; currentInputConnection?.finishComposingText(); js("voiceState('err')") }
+            }
+        }
+        override fun onEvent(t: Int, p: Bundle?) {}
     }
 
     // ---- 3D-стекло: наклон телефона (датчик гравитации, только пока клавиатура на экране) ----
@@ -355,6 +442,7 @@ class KeyboardService : InputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         js("releaseAll()")
+        voiceStop()
         super.onFinishInputView(finishingInput)
     }
 
@@ -523,6 +611,14 @@ class KeyboardService : InputMethodService() {
                 } catch (e: Exception) {}
             }
         }
+
+        // голосовой ввод
+        @JavascriptInterface fun voice(on: Boolean, lang: String) { main.post { if (on) voiceStart(lang) else voiceStop() } }
+        @JavascriptInterface fun micOk(): Boolean = this@KeyboardService.micOk()
+        @JavascriptInterface fun askMic() { openPicker("mic") }
+        // текст, пока говоришь, — подчёркнутый «черновик» в поле; в конце фразы — настоящий текст
+        @JavascriptInterface fun voiceCompose(t: String) { main.post { if (voiceOn) currentInputConnection?.setComposingText(t, 1) } }
+        @JavascriptInterface fun voiceCommit(t: String) { main.post { currentInputConnection?.commitText(t, 1); updateWord(); updateCaps() } }
 
         // прозрачная клавиатура: сила размытия того, что сзади (0 — выключено)
         @JavascriptInterface
