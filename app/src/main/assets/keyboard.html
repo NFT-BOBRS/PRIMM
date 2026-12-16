@@ -518,6 +518,8 @@ body.pagemode .heat small{font-size:13px}
 /* у каждого раздела своя форма значка — Material 3 Expressive */
 .shi[data-i=look]>i{border-radius:50%;background:var(--accent);color:var(--onAccent)}
 .shi[data-i=type]>i{border-radius:50% 50% 50% 12px;background:var(--press)}
+.shi[data-i=langs]>i{border-radius:50%;background:var(--press)}
+#langList .tgr small b{font-weight:600;color:var(--accent)}
 .shi[data-i=keys]>i{border-radius:12px 50% 50% 50%}
 .shi[data-i=fx]>i{border-radius:50% 14px;background:var(--accent);color:var(--onAccent)}
 .shi[data-i=phr]>i{border-radius:16px 16px 16px 5px}
@@ -945,6 +947,8 @@ body.pagemode #sheen{display:none!important}
     <div class="sec">Шрифт</div><div class="fonts" id="fonts"></div><div id="fontMine" class="rows"></div></section>
   <section class="grp" data-g="fx" data-p="fx"><header class="gh"><i class="gi"></i><div><b>Эффекты</b><small>3D-стекло, живой текст, снег</small></div></header>
     <div class="sec">Эффекты</div><div id="fx" class="rows"></div></section>
+  <section class="grp" data-g="langs" data-p="langs"><header class="gh"><i class="gi"></i><div><b>Языки</b><small>какие раскладки переключает 🌐</small></div></header>
+    <div class="sec">Языки</div><div id="langList" class="rows"></div></section>
   <section class="grp" data-g="priv" data-p="priv"><header class="gh"><i class="gi"></i><div><b>Приватность</b><small>инкогнито и выученное</small></div></header>
     <div class="sec">Приватность</div><div id="priv" class="rows"></div></section>
   <section class="grp" data-g="perf" data-p="fx"><header class="gh"><i class="gi"></i><div><b>Скорость</b><small>если старый телефон тормозит</small></div></header>
@@ -1030,13 +1034,54 @@ const ENTER = {
 };
 
 // ---------- раскладки ----------
-const LAYOUTS = {
-  en: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'],
-  ru: ['йцукенгшщзх', 'фывапролджэ', 'ячсмитьбю'],
-};
+// все языки: раскладка, буквы на долгом нажатии, подпись на пробеле. Т9 и свайп — для русского и английского
+const RU3 = ['йцукенгшщзх', 'фывапролджэ', 'ячсмитьбю'], QW = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'], QZ = ['qwertzuiop', 'asdfghjkl', 'yxcvbnm'];
+const LANG_DEFS = [
+  ['ru', 'Русский', 'русский', RU3, { 'е': 'ё', 'ь': 'ъ' }, 'АБВ'],
+  ['en', 'English', 'английский', QW, {}],
+  ['uk', 'Українська', 'украинский', ['йцукенгшщзхї', 'фівапролджє', 'ячсмитьбю'], { 'г': 'ґ', 'ь': "'" }, 'АБВ'],
+  ['be', 'Беларуская', 'белорусский', ['йцукенгшўзх', 'фывапролджэ', 'ячсмітьбю'], { 'е': 'ё', 'ь': "'" }, 'АБВ'],
+  ['kk', 'Қазақша', 'казахский', RU3, { 'а': 'ә', 'г': 'ғ', 'к': 'қ', 'н': 'ң', 'о': 'ө', 'у': 'ұү', 'х': 'һ', 'и': 'і', 'е': 'ё', 'ь': 'ъ' }, 'АБВ'],
+  ['ky', 'Кыргызча', 'киргизский', RU3, { 'н': 'ң', 'о': 'ө', 'у': 'ү', 'е': 'ё', 'ь': 'ъ' }, 'АБВ'],
+  ['tt', 'Татарча', 'татарский', RU3, { 'а': 'ә', 'ж': 'җ', 'н': 'ң', 'о': 'ө', 'у': 'ү', 'х': 'һ', 'е': 'ё', 'ь': 'ъ' }, 'АБВ'],
+  ['es', 'Español', 'испанский', ['qwertyuiop', 'asdfghjklñ', 'zxcvbnm'], { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'úü' }],
+  ['de', 'Deutsch', 'немецкий', ['qwertzuiopü', 'asdfghjklöä', 'yxcvbnm'], { s: 'ß' }],
+  ['fr', 'Français', 'французский', ['azertyuiop', 'qsdfghjklm', 'wxcvbn'], { e: 'éèêë', a: 'àâæ', u: 'ùûü', i: 'îï', o: 'ôœ', c: 'ç', y: 'ÿ' }],
+  ['it', 'Italiano', 'итальянский', QW, { a: 'à', e: 'èé', i: 'ìí', o: 'òó', u: 'ùú' }],
+  ['pt', 'Português', 'португальский', ['qwertyuiop', 'asdfghjklç', 'zxcvbnm'], { a: 'ãáâà', e: 'éê', i: 'í', o: 'õóô', u: 'úü' }],
+  ['pl', 'Polski', 'польский', QW, { a: 'ą', c: 'ć', e: 'ę', l: 'ł', n: 'ń', o: 'ó', s: 'ś', z: 'żź' }],
+  ['cs', 'Čeština', 'чешский', QZ, { a: 'á', c: 'č', d: 'ď', e: 'éě', i: 'í', n: 'ň', o: 'ó', r: 'ř', s: 'š', t: 'ť', u: 'úů', y: 'ý', z: 'ž' }],
+  ['sk', 'Slovenčina', 'словацкий', QZ, { a: 'áä', c: 'č', d: 'ď', e: 'é', i: 'í', l: 'ľĺ', n: 'ň', o: 'óô', r: 'ŕ', s: 'š', t: 'ť', u: 'ú', y: 'ý', z: 'ž' }],
+  ['sr', 'Српски', 'сербский', ['љњертзуиопш', 'асдфгхјклчћ', 'џцвбнмђж'], {}, 'АБВ'],
+  ['bg', 'Български', 'болгарский', ['явертъуиопчш', 'асдфгхйклщ', 'зьцжбнмю'], {}, 'АБВ'],
+  ['ro', 'Română', 'румынский', QW, { a: 'ăâ', i: 'î', s: 'ș', t: 'ț' }],
+  ['tr', 'Türkçe', 'турецкий', ['qwertyuıopğü', 'asdfghjklşi', 'zxcvbnmöç'], {}, 'ABC', 'tr'],
+  ['az', 'Azərbaycan', 'азербайджанский', ['qüertyuiopöğ', 'asdfghjklıə', 'zxcvbnmçş'], {}, 'ABC', 'az'],
+  ['nl', 'Nederlands', 'нидерландский', QW, { e: 'éë', i: 'ï', o: 'ö', u: 'ü' }],
+  ['sv', 'Svenska', 'шведский', ['qwertyuiopå', 'asdfghjklöä', 'zxcvbnm'], {}],
+  ['fi', 'Suomi', 'финский', ['qwertyuiopå', 'asdfghjklöä', 'zxcvbnm'], {}],
+  ['no', 'Norsk', 'норвежский', ['qwertyuiopå', 'asdfghjkløæ', 'zxcvbnm'], {}],
+  ['da', 'Dansk', 'датский', ['qwertyuiopå', 'asdfghjklæø', 'zxcvbnm'], {}],
+  ['hu', 'Magyar', 'венгерский', ['qwertzuiopő', 'asdfghjkléá', 'yxcvbnm'], { o: 'óö', u: 'úüű', i: 'í' }],
+  ['lt', 'Lietuvių', 'литовский', QW, { a: 'ą', c: 'č', e: 'ęė', i: 'į', s: 'š', u: 'ųū', z: 'ž' }],
+  ['lv', 'Latviešu', 'латышский', QW, { a: 'ā', c: 'č', e: 'ē', g: 'ģ', i: 'ī', k: 'ķ', l: 'ļ', n: 'ņ', s: 'š', u: 'ū', z: 'ž' }],
+  ['et', 'Eesti', 'эстонский', ['qwertyuiopü', 'asdfghjklöä', 'zxcvbnmõ'], { s: 'š', z: 'ž' }],
+  ['el', 'Ελληνικά', 'греческий', ['ςερτυθιοπ', 'ασδφγηξκλ', 'ζχψωβνμ'], { 'α': 'ά', 'ε': 'έ', 'η': 'ή', 'ι': 'ίϊΐ', 'ο': 'ό', 'υ': 'ύϋΰ', 'ω': 'ώ' }, 'ΑΒΓ'],
+  ['ka', 'ქართული', 'грузинский', ['ქწერტყუიოპ', 'ასდფგჰჯკლ', 'ზხცვბნმ'], { 'ტ': 'თ', 'წ': 'ჭ', 'რ': 'ღ', 'ს': 'შ', 'ჯ': 'ჟ', 'ზ': 'ძ', 'ც': 'ჩ' }, 'აბგ'],
+  ['he', 'עברית', 'иврит', ['קראטוןםפ', 'שדגכעיחלךף', 'זסבהנמצתץ'], {}, 'אבג'],
+  ['ar', 'العربية', 'арабский', ['ضصثقفغعهخحج', 'شسيبلاتنمكط', 'ئءؤرىةوزظد'], {}, 'أبج'],
+  ['id', 'Indonesia', 'индонезийский', QW, {}],
+];
+const LANGI = Object.fromEntries(LANG_DEFS.map(([id, name, ru, rows, alt, abc, loc]) => [id, { id, name, ru, rows, alt, abc: abc || 'ABC', loc }]));
+const LAYOUTS = Object.fromEntries(LANG_DEFS.map(d => [d[0], d[3]]));
+const HAS_DICT = l => l === 'ru' || l === 'en';                 // словари Т9/свайпа есть для этих
+const LG = () => LANGI[lang] || LANGI.ru;
+const up = c => LG().loc ? c.toLocaleUpperCase(LG().loc) : c.toUpperCase();
+function myLangs() { const l = (Array.isArray(cfg.langs) ? cfg.langs : []).filter(x => LANGI[x]); return l.length ? l : ['ru', 'en']; }
+function fixLang() { const l = myLangs(); if (!l.includes(lang)) { lang = l[0]; store('lang', lang); } }
 const SYM  = ['1234567890', '@#$_&-+()/', '*"\':;!?'];
 const SYM2 = ['~`|•√π÷×¶∆', '£€¥^°={}\\', '%©®™✓[]'];
-const ALT  = { 'е': 'ё', 'ь': 'ъ' };   // долгое нажатие
+
 
 const store = (k, v) => {
   // настройки — в памяти Android (их видят и клавиатура, и приложение), остальное — в браузерном хранилище
@@ -1050,7 +1095,7 @@ const store = (k, v) => {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-let lang = store('lang') || 'en';
+let lang = store('lang') || 'ru';
 let layer = 'abc';          // abc | sym | sym2
 let shift = 0;              // 0 выкл, 1 одна буква, 2 caps lock
 let lastShift = 0;
@@ -1073,7 +1118,8 @@ function key(k, label, cls = '', extra = '') {
 
 function render() {
   const rows = layer === 'abc' ? LAYOUTS[lang] : layer === 'sym' ? SYM : SYM2;
-  const pad = layer === 'abc' && lang === 'en';
+  const pad = layer === 'abc' && rows[1].length === rows[0].length - 1;
+  const ALT = layer === 'abc' ? LG().alt : {};
   let h = '';
   rows.forEach((r, i) => {
     h += '<div class="row">';
@@ -1088,23 +1134,23 @@ function render() {
       // верхний ряд букв: долгое нажатие = цифра (без подписи на клавише — дизайн чище)
       const dig = layer === 'abc' && i === 0 && ci < 10 ? String((ci + 1) % 10) : '';
       let extra = '';
-      if (alt && dig) extra = `data-pop="list" data-popc="${esc(alt + dig)}"`;   // е: ё или 5
+      if (alt && (dig || [...alt].length > 1)) extra = `data-pop="list" data-popc="${esc(alt + dig)}"`;   // е: ё или 5
       else if (dig) extra = `data-alt="${dig}"`;
       else if (alt) extra = `data-alt="${esc(alt)}"`;
       const hint = (dig && cfg.digits ? `<i class="dg">${dig}</i>` : '')
-        + (alt ? `<i class="${dig && cfg.digits ? 'al' : ''}">${esc(alt)}</i>` : '');
+        + (alt ? `<i class="${dig && cfg.digits ? 'al' : ''}">${esc([...alt][0])}</i>` : '');
       h += key(c, esc(c) + hint, 'ch', extra);
     });
     if (i === 1 && pad) h += '<div class="half"></div>';
     if (i === 2) h += key('bksp', ICON.bksp, 'fn w15');
     h += '</div>';
   });
-  const abcLabel = lang === 'ru' ? 'АБВ' : 'ABC';
+  const abcLabel = LG().abc;
   h += '<div class="row">'
      + key(layer === 'abc' ? 'sym' : 'abc', layer === 'abc' ? '?123' : abcLabel, 'fn w15')
-     + key('lang', ICON.globe, 'fn', 'data-long="ime"')
+     + (myLangs().length > 1 ? key('lang', ICON.globe, 'fn', 'data-long="ime"') : '')
      + key(',', ',', 'ch')
-     + key('space', `<span>${lang === 'ru' ? 'Русский' : 'English'}</span>`, 'space')
+     + key('space', `<span>${esc(LG().name)}</span>`, 'space')
      + key('.', '.', 'ch', 'data-pop="punct"')
      + key('enter', ENTER[enterKind] || ENTER.enter, 'enter w15')
      + '</div>';
@@ -1125,7 +1171,7 @@ function applyCase() {
   if (layer === 'abc') {
     keysEl.querySelectorAll('.k.ch').forEach(el => {
       const c = el.dataset.k;
-      el.firstChild.nodeValue = shift ? c.toUpperCase() : c;
+      el.firstChild.nodeValue = shift ? up(c) : c;
     });
   }
   const s = keysEl.querySelector('.shift');
@@ -1215,7 +1261,7 @@ function udSave() {
   }, 1500);
 }
 function learn(word, prev, amt = 1) {
-  if (!cfg.learn || !learnOk || !sugOn || tr.on || !word || isIncog()) return;
+  if (!cfg.learn || !learnOk || !sugOn || tr.on || !word || isIncog() || !HAS_DICT(lang)) return;
   const lw = norm(word);
   if (lw.length < 2 || lw.length > 24 || !/^[\p{L}'-]+$/u.test(lw)) return;
   const L = langOf(lw);
@@ -1235,6 +1281,7 @@ function udForget() { UD = { w: { en: {}, ru: {} }, bi: {} }; store('ud', JSON.s
 function setLearn(on) { learnOk = !!on; }
 // какое слово обычно пишешь после prev (только то, что было хотя бы 2 раза)
 function predictNext(prev) {
+  if (!HAS_DICT(lang)) return [];
   const lp = norm(prev), pre = lp + ' ', out = [];
   for (const k in UD.bi) if (UD.bi[k] >= 2 && k.startsWith(pre)) out.push([k.slice(pre.length), UD.bi[k]]);
   return out.sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => shift ? x[0][0].toUpperCase() + x[0].slice(1) : x[0]);
@@ -1316,7 +1363,7 @@ function fixRatio(pen, cw, len) {
 function computeSug(word) {
   const lw = word.toLowerCase().replace(/ё/g, 'е');
   const L = /[а-я]/.test(lw) ? 'ru' : /[a-z]/.test(lw) ? 'en' : null;
-  if (!L || typeof DICT === 'undefined') return { list: [], fix: null };
+  if (!L || typeof DICT === 'undefined' || !HAS_DICT(lang)) return { list: [], fix: null };
   const D = dict(L), r = D.rank.get(lw), U = UD.w[L] || {}, mine = U[lw] || 0;
   // слово, которое ты сам написал 2+ раза, — уже не опечатка
   let valid = r !== undefined || mine >= 2;
@@ -2602,7 +2649,7 @@ keysEl.addEventListener('pointerdown', e => {
       s.done = true;
       A.haptic();
       el.classList.add('pop');
-      if (el.dataset.alt && pvKey === el) pv.textContent = shift && layer === 'abc' ? el.dataset.alt.toUpperCase() : el.dataset.alt;
+      if (el.dataset.alt && pvKey === el) pv.textContent = shift && layer === 'abc' ? up(el.dataset.alt) : el.dataset.alt;
       if (el.dataset.alt) typeChar(el.dataset.alt);
       else if (el.dataset.long === 'ime') A.switchIme();
     }, 400);
@@ -2964,7 +3011,7 @@ window.addEventListener('pointermove', e => {
   const s = active.get(e.pointerId);
   if (!s) return;
   if (!s.swipe) {
-    if (!cfg.swipe || layer !== 'abc' || s.done || !/^\p{L}$/u.test(s.k) || active.size > 1) return;
+    if (!cfg.swipe || !HAS_DICT(lang) || layer !== 'abc' || s.done || !/^\p{L}$/u.test(s.k) || active.size > 1) return;
     const w = s.el.offsetWidth;
     if (Math.hypot(e.clientX - s.x0, e.clientY - s.y0) < w * 0.55) return;
     // начался свайп: букву с первой клавиши не печатаем, долгое нажатие отменяем
@@ -3111,7 +3158,7 @@ function press(k) {
     case 'sym2': layer = 'sym2'; render(); break;
     case 'abc': layer = 'abc'; render(); break;
     case 'lang':
-      lang = lang === 'en' ? 'ru' : 'en'; store('lang', lang); render();
+      { const L = myLangs(); lang = L[(L.indexOf(lang) + 1) % L.length]; } store('lang', lang); render(); setWord(curWord);
       if (tr.on) { if (tr.to === lang) tr.to = lang === 'ru' ? 'en' : 'ru'; renderTr(); }
       break;
     case 'space': pressSpace(); break;
@@ -3122,7 +3169,7 @@ function press(k) {
 
 function typeChar(c) {
   if (curWord && /^[.,!?;:)]$/.test(c)) { touchCommit(curWord, curWord); learn(curWord, prevWord); }
-  if (layer === 'abc' && shift) c = c.toUpperCase();
+  if (layer === 'abc' && shift) c = up(c);
   OUT.type(c);
   if (shift === 1) { shift = 0; applyCase(); }
 }
@@ -3325,17 +3372,19 @@ const FONTS = [
 ];
 
 let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
-  lite: false, blur: 0, cblur: 55, see: 65, learn: true, predict: true, sound: 'off', vol: 60,
+  lite: false, blur: 0, cblur: 55, see: 65, langs: ['ru', 'en'], learn: true, predict: true, sound: 'off', vol: 60,
   eggs: true, sched: false, from: 21, to: 7, one: 'off',
   calc: true, translit: false, incog: false, gest: true, live: 'off', adapt: true, tilt: false, words: true, lastSnd: 'click',
   phr: ['Скоро буду!', 'Ок, договорились 👍', 'Перезвоню позже', 'Спасибо!'] };
 const CFG0 = { ...cfg };
 try { Object.assign(cfg, JSON.parse(store('cfg') || '{}')); } catch (e) {}
+fixLang();
 // перечитать настройки (их могли поменять в приложении) и применить всё
 function reloadCfg() {
   let c = null;
   try { c = JSON.parse(store('cfg') || '{}'); } catch (e) { return; }
   cfg = Object.assign({ ...CFG0 }, c);
+  fixLang();
   loadFont(); applyTheme(); applySize(); applySnow(); applySound(); applyOne(); applyLive(); applyIncog(); applyTilt();
   lastSig = ''; render();
   if (panel === 'set' || MODE === 'settings') renderSettings();
@@ -3455,6 +3504,11 @@ function renderSettings() {
     + `<div class="tgr" data-tg="learn"><div>Учиться на моём письме<small>запоминает твои слова и сленг</small></div><div class="tg ${cfg.learn ? 'on' : ''}"></div></div>`
     + `<div class="tgr btn" data-forget>${udSize() ? `Забыть выученное (${udSize()} слов)` : 'Выученных слов пока нет'}</div>`
     + `<div class="tgr btn" data-act="resetTouch">${touchCount() ? 'Сбросить подстройку под пальцы' : 'Подстройка под пальцы ещё учится'}</div>`;
+  const ml = myLangs();
+  $('langList').innerHTML = [...ml, ...LANG_DEFS.map(d => d[0]).filter(l => !ml.includes(l))].map(l => {
+    const L = LANGI[l], on = ml.includes(l);
+    return `<div class="tgr" data-lg="${l}"><div>${esc(L.name)}<small>${L.ru}${HAS_DICT(l) ? ' · <b>Т9 и свайп</b>' : ''}${on && ml.length === 1 ? ' · последний язык не выключить' : ''}</small></div><div class="tg ${on ? 'on' : ''}"></div></div>`;
+  }).join('');
   $('keyx').innerHTML = `<div class="tgr" data-tg="digits"><div>Цифры над буквами<small>подписи на верхнем ряду</small></div><div class="tg ${cfg.digits ? 'on' : ''}"></div></div>`;
   $('liveSeg').innerHTML = LIVE_LIST.map(([id, n]) => `<div class="${cfg.live === id ? 'sel' : ''}" data-live="${id}">${n}</div>`).join('');
   $('perf').innerHTML = `<div class="tgr" data-tg="lite"><div>Турбо-режим ⚡<small>без анимаций и теней — если клавиатура лагает</small></div><div class="tg ${cfg.lite ? 'on' : ''}"></div></div>`;
@@ -3542,7 +3596,13 @@ setPanel.addEventListener('click', e => {
     else if (A.clearBg) A.clearBg();
     return;
   }
-  const sz = e.target.closest('[data-sz]'), tg = e.target.closest('[data-tg]');
+  const sz = e.target.closest('[data-sz]'), tg = e.target.closest('[data-tg]'), lg = e.target.closest('[data-lg]');
+  if (lg) {                                              // включить/выключить язык
+    const l = lg.dataset.lg, ml = myLangs();
+    if (ml.includes(l)) { if (ml.length === 1) { A.haptic(); return; } cfg.langs = ml.filter(x => x !== l); }
+    else cfg.langs = [...ml, l];
+    A.haptic(); fixLang(); saveCfg(); lastSig = ''; render(); return;
+  }
   if (!d && !m && !f && !st && !sz && !tg) return;
   A.haptic();
   if (st) cfg.style = st.dataset.st;
@@ -3602,6 +3662,7 @@ setPanel.addEventListener('change', e => {
 const SI = {   // значки разделов
   stats: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
   look: '<path d="M12 3a9 9 0 0 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="16.5" cy="11" r="1.3"/>',
+  langs: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
   type: '<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>',
   keys: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
   fx: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
@@ -3616,7 +3677,7 @@ const SI = {   // значки разделов
 };
 const si = (k, w = 1.9) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg>`;
 const SET_PAGES = [
-  ['look', 'Оформление'], ['type', 'Набор текста'], ['keys', 'Клавиши и звук'], ['fx', 'Эффекты'],
+  ['look', 'Оформление'], ['langs', 'Языки'], ['type', 'Набор текста'], ['keys', 'Клавиши и звук'], ['fx', 'Эффекты'],
   ['phr', 'Быстрые фразы'], ['priv', 'Приватность'], ['share', 'Темы от комьюнити'],
 ];
 const SET_TITLE = Object.fromEntries([['stats', 'Статистика'], ...SET_PAGES]);
@@ -3628,6 +3689,7 @@ function pageSub(id) {
     const lv = LIVE[cfg.live] ? (LIVE_LIST.find(x => x[0] === cfg.live) || [0, ''])[1] : hasBg ? 'своё фото' : '';
     return [st, lv, (FONTS.find(f => f.id === cfg.font) || FONTS[0]).name].filter(Boolean).join(' · ');
   }
+  if (id === 'langs') return myLangs().map(l => LANGI[l].name).join(', ');
   if (id === 'type') return on([['swipe', 'свайп'], ['sugg', 'Т9'], ['autofix', 'автозамена'], ['gest', 'жесты'], ['adapt', 'под пальцы']]).join(', ') || 'всё выключено';
   if (id === 'keys') return (SIZES[cfg.size] || SIZES.m).name + ' · ' + (cfg.sound === 'off' ? 'без звука' : ((SOUNDS.find(x => x[0] === cfg.sound) || [0, 'свой звук'])[1]).toLowerCase());
   if (id === 'fx') { const l = on([['tilt', '3D-стекло'], ['words', 'живой текст'], ['eggs', 'пасхалки'], ['snow', 'снег']]); return l.join(', ') || 'всё выключено'; }
@@ -3933,6 +3995,7 @@ if (MODE === 'settings') {
     fx: '<path d="M5 19L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M10 4.5l.6 1.4M19.5 14l-1.4-.6"/><path d="M15 9l1.5 1.5"/>',
     perf: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
     stats: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
+    langs: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
     priv: '<path d="M3 11c3-1 6-1 9 0s6 1 9 0"/><circle cx="7.5" cy="14.5" r="3"/><circle cx="16.5" cy="14.5" r="3"/><path d="M10.5 14.5h3"/>',
     phr: '<path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6l-4 4v-4H7a3 3 0 0 1-3-3z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>',
     share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
