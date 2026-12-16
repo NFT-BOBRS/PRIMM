@@ -6,6 +6,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.drawable.ColorDrawable
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -60,6 +64,7 @@ class KeyboardService : InputMethodService() {
         clipboard.addPrimaryClipChangedListener(clipListener)
         // клавиатура рисуется видеокартой (на некоторых прошивках, например MIUI, это не всегда включено само)
         window.window?.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)
+        edgeToEdge()
         // готовим клавиатуру заранее, чтобы при первом открытии она уже была нарисована
         web = buildWeb()
     }
@@ -125,7 +130,9 @@ class KeyboardService : InputMethodService() {
             override fun onPageFinished(view: WebView, url: String) {
                 if (view !== web) return
                 loaded = true
+                container?.setBackgroundColor(Color.TRANSPARENT)
                 syncState()
+                sendNav()
             }
             // система выгрузила движок отрисовки (бывает на MIUI при нехватке памяти).
             // Раньше это роняло всю клавиатуру — теперь просто рисуем её заново.
@@ -157,7 +164,7 @@ class KeyboardService : InputMethodService() {
             old?.destroy()
             val w = buildWeb()
             web = w
-            container?.addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, heightPx(prefs.getInt("h", 292))))
+            container?.addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, heightPx(prefs.getInt("h", 292)) + navPx))
         }
     }
 
@@ -166,10 +173,18 @@ class KeyboardService : InputMethodService() {
         (w.parent as? ViewGroup)?.removeView(w)
         val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         return FrameLayout(this).apply {
-            // пока клавиатура грузится — не прозрачная дыра, а фон в цвет темы
-            try { setBackgroundColor(Color.parseColor(colors(night)["bg"])) } catch (e: Exception) {}
-            addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, heightPx(prefs.getInt("h", 292))))
+            // пока клавиатура грузится — не прозрачная дыра, а фон в цвет темы (после загрузки фон рисует сама страница)
+            if (!loaded) try { setBackgroundColor(Color.parseColor(colors(night)["bg"])) } catch (e: Exception) {}
+            addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, heightPx(prefs.getInt("h", 292)) + navPx))
             container = this
+            // полоска навигации снизу: клавиатура заходит под неё, а клавиши поднимаем на её высоту
+            setOnApplyWindowInsetsListener { v, ins ->
+                val nb = if (Build.VERSION.SDK_INT >= 30 && !sysPads) ins.getInsets(WindowInsets.Type.navigationBars()).bottom else 0
+                if (nb != navPx) { navPx = nb; fitHeight() }
+                sendNav()
+                if (nb > 0) checkGap(v, nb)
+                ins
+            }
         }
     }
 
@@ -183,6 +198,49 @@ class KeyboardService : InputMethodService() {
         var answered = false
         w.evaluateJavascript("1") { answered = true }
         main.postDelayed({ if (!answered && web === w) recreateWeb() }, 2500)
+    }
+
+    // ---- без чёрной полоски снизу: клавиатура рисуется и под полоской навигации ----
+    private var navPx = 0
+    private var curDp = 0
+    private fun edgeToEdge() {
+        if (Build.VERSION.SDK_INT < 30) return
+        val w = window.window ?: return
+        w.setDecorFitsSystemWindows(false)
+        w.navigationBarColor = Color.TRANSPARENT
+        w.isNavigationBarContrastEnforced = false
+        w.setFormat(PixelFormat.TRANSLUCENT)
+        w.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+    }
+    private fun fitHeight() {
+        val w = web ?: return
+        val lp = w.layoutParams ?: return
+        val px = heightPx(if (curDp > 0) curDp else prefs.getInt("h", 292)) + navPx
+        if (lp.height != px) { lp.height = px; w.layoutParams = lp }
+    }
+    // если прошивка сама держит клавиатуру над полоской — не растягиваем (иначе снизу будет пустое место)
+    private var sysPads = false
+    private var navColor = 0
+    private fun checkGap(v: View, nb: Int) {
+        if (Build.VERSION.SDK_INT < 30) return
+        v.postDelayed({
+            if (!v.isAttachedToWindow || navPx == 0) return@postDelayed
+            val loc = IntArray(2); v.getLocationOnScreen(loc)
+            val sh = (getSystemService(Context.WINDOW_SERVICE) as WindowManager).currentWindowMetrics.bounds.height()
+            if (sh - (loc[1] + v.height) >= nb / 2) { sysPads = true; navPx = 0; fitHeight(); sendNav(); if (navColor != 0) window.window?.navigationBarColor = navColor }
+        }, 300)
+    }
+    private fun sendNav() {
+        if (loaded) js("window.setNav&&setNav(${navPx / resources.displayMetrics.density})")
+    }
+
+    // ---- прозрачная клавиатура: настоящее размытие того, что за ней (Android 12+) ----
+    private var blurDp = 0
+    private fun applyBlur() {
+        if (Build.VERSION.SDK_INT < 31) return
+        val w = window.window ?: return
+        w.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        w.setBackgroundBlurRadius((blurDp * resources.displayMetrics.density).toInt())
     }
 
     // высота клавиатуры (в dp) — в горизонтальном режиме ниже
@@ -450,9 +508,29 @@ class KeyboardService : InputMethodService() {
         @JavascriptInterface
         fun setNavColor(color: String) {
             main.post {
-                try { window.window?.navigationBarColor = Color.parseColor(color) } catch (e: Exception) {}
+                try {
+                    val c = Color.parseColor(color)
+                    navColor = c
+                    val w = window.window ?: return@post
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        if (sysPads) w.navigationBarColor = c
+                        // полоска прозрачная — только красим «палочку» жестов: тёмная на светлой теме, светлая на тёмной
+                        val light = (Color.red(c) * 299 + Color.green(c) * 587 + Color.blue(c) * 114) / 1000 > 150
+                        w.insetsController?.setSystemBarsAppearance(
+                            if (light) WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS else 0,
+                            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS)
+                    } else w.navigationBarColor = c
+                } catch (e: Exception) {}
             }
         }
+
+        // прозрачная клавиатура: сила размытия того, что сзади (0 — выключено)
+        @JavascriptInterface
+        fun setBlur(dp: Int) { main.post { blurDp = dp.coerceIn(0, 120); applyBlur() } }
+
+        @JavascriptInterface
+        fun blurOk(): Boolean = Build.VERSION.SDK_INT >= 31 &&
+            (getSystemService(Context.WINDOW_SERVICE) as WindowManager).isCrossWindowBlurEnabled
 
         // ---- свой фон ----
         @JavascriptInterface
@@ -550,7 +628,8 @@ class KeyboardService : InputMethodService() {
                 if (save) prefs.edit().putInt("h", safe).apply()
                 val w = web ?: return@post
                 val lp = w.layoutParams ?: return@post
-                val px = heightPx(safe)
+                curDp = safe
+                val px = heightPx(safe) + navPx
                 if (lp.height != px) { lp.height = px; w.layoutParams = lp }
             }
         }

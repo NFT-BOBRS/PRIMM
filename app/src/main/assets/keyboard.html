@@ -27,7 +27,7 @@ html,body{margin:0;height:100%;overflow:hidden}
 body{
   background:var(--bg);color:var(--keyText);
   font-family:var(--font);
-  display:flex;flex-direction:column;gap:6px;padding:5px 5px 7px;
+  display:flex;flex-direction:column;gap:6px;padding:5px 5px calc(7px + var(--nav,0px));
   -webkit-user-select:none;user-select:none;transition:background .3s;
 }
 svg{width:22px;height:22px;display:block}
@@ -207,7 +207,7 @@ body.hasbg.st-glass #bg::after{opacity:.08}
 
 
 /* ================= настройки: стиль и фон ================= */
-.stl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .stc{position:relative;height:74px;border-radius:18px;background:var(--key);overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;
   font-size:12px;font-weight:600;transition:border-radius .5s var(--spring),transform .4s var(--spring),background .2s,color .2s}
@@ -218,6 +218,17 @@ body.hasbg.st-glass #bg::after{opacity:.08}
 .stc .t{background:linear-gradient(135deg,var(--accent),var(--press));}
 .stc .t::after{content:"";position:absolute;inset:4px 6px;border-radius:7px;background:rgba(255,255,255,.45);backdrop-filter:blur(2px)}
 .stc .g{background:linear-gradient(135deg,var(--accent),var(--fn))}
+.stc .c{background:repeating-conic-gradient(color-mix(in srgb,currentColor 22%,transparent) 0 25%,transparent 0 50%) 0 0/9px 9px;
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 35%,transparent)}
+/* ===== прозрачная клавиатура: видно, что за ней; размытие делает Android (настоящее, как в шторке) ===== */
+body.st-clear{background:color-mix(in srgb,var(--bg) var(--clr,35%),transparent)}
+body.st-clear #bg,body.st-clear #live{display:none!important}
+.st-clear :where(.k,.ib,.chip,.card,.seg div,.fc,#emoBar,.tb,.eb,.bgb,.stc,.tgr,.trbox,.trl div,.trsrc,.trx,#popm,#pv,#sugg .fix){
+  background:radial-gradient(120% 70% at 30% 0%,rgba(255,255,255,.2),transparent 55%),var(--tint)}
+.st-clear .k.down{background:radial-gradient(120% 70% at 30% 0%,rgba(255,255,255,.3),transparent 55%),var(--g-down)}
+.st-clear{--gl:rgba(255,255,255,.2);--gl2:rgba(255,255,255,.07)}
+.st-clear.dark{--gl:rgba(20,18,30,.34);--gl2:rgba(20,18,30,.18)}
+.st-clear :where(.k,.ib,#sugg>div){text-shadow:0 1px 3px color-mix(in srgb,var(--bg) 70%,transparent)}
 .stc .g::after{content:"";position:absolute;inset:3px 5px;border-radius:8px;
   background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.08));box-shadow:inset 0 1px 1px #fff}
 .bgr{display:flex;gap:6px}
@@ -621,6 +632,8 @@ body.pagemode .bgb{height:60px;border-radius:30px;font-size:15px;transition:tran
 body.pagemode .bgb:first-child{background:var(--accent);color:var(--onAccent)}
 body.pagemode #blurBox:not(:empty){margin-top:10px}
 body.pagemode #blurBox .sld{background:var(--bg);border-radius:22px}
+.sldn{font-size:12px;opacity:.6;padding:6px 6px 0;line-height:1.35}
+body.pagemode #blurBox{display:flex;flex-direction:column;gap:6px}
 body.pagemode .fonts{gap:8px}
 body.pagemode .fc{height:86px;border-radius:22px;background:var(--bg);
   transition:transform .45s var(--spring),border-radius .5s var(--spring),background .25s,color .25s}
@@ -3299,6 +3312,7 @@ const STYLES = [
   { id: 'm3', name: 'Expressive', cls: 'm' },
   { id: 'matte', name: 'Матовый', cls: 't' },
   { id: 'glass', name: 'Liquid Glass', cls: 'g' },
+  { id: 'clear', name: 'Прозрачная', cls: 'c' },
 ];
 const MODES = [['auto', 'Авто'], ['light', 'Светлая'], ['dark', 'Тёмная']];
 const FONTS = [
@@ -3311,7 +3325,7 @@ const FONTS = [
 ];
 
 let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
-  lite: false, blur: 0, learn: true, predict: true, sound: 'off', vol: 60,
+  lite: false, blur: 0, cblur: 55, see: 65, learn: true, predict: true, sound: 'off', vol: 60,
   eggs: true, sched: false, from: 21, to: 7, one: 'off',
   calc: true, translit: false, incog: false, gest: true, live: 'off', adapt: true, tilt: false, words: true, lastSnd: 'click',
   phr: ['Скоро буду!', 'Ок, договорились 👍', 'Перезвоню позже', 'Спасибо!'] };
@@ -3393,9 +3407,18 @@ function applyTheme() {
   document.body.classList.toggle('dark', LV ? LV.dark : isDark());
   document.body.classList.toggle('lite', !!cfg.lite);
   for (const st of STYLES) document.body.classList.toggle('st-' + st.id, cfg.style === st.id);
+  if (cfg.style === 'clear') document.body.classList.add('st-glass');      // клавиши — как стекло, но за ними настоящий экран
+  root.setProperty('--clr', (100 - (cfg.see ?? 65)) + '%');
+  applyClear();
   if (A.setNavColor) A.setNavColor(toHex(t.bg));
   if (typeof makeFrost === 'function') makeFrost();
 }
+function applyClear() {
+  if (MODE || !A.setBlur) return;
+  A.setBlur(cfg.style === 'clear' && !cfg.lite ? Math.round((cfg.cblur ?? 55) * .6) : 0);   // 0..100% → 0..60dp
+}
+// высота полоски навигации (жесты/кнопки) — клавиатура рисуется и под ней
+function setNav(dp) { document.documentElement.style.setProperty('--nav', Math.max(0, Math.round(dp)) + 'px'); }
 function saveCfg() { store('cfg', JSON.stringify(cfg)); applyTheme(); renderSettings(); }
 
 let lastSetSig = '';
@@ -3436,8 +3459,11 @@ function renderSettings() {
   $('liveSeg').innerHTML = LIVE_LIST.map(([id, n]) => `<div class="${cfg.live === id ? 'sel' : ''}" data-live="${id}">${n}</div>`).join('');
   $('perf').innerHTML = `<div class="tgr" data-tg="lite"><div>Турбо-режим ⚡<small>без анимаций и теней — если клавиатура лагает</small></div><div class="tg ${cfg.lite ? 'on' : ''}"></div></div>`;
   const blurOk = hasBg || cfg.style === 'glass' || cfg.style === 'matte';
-  $('blurBox').innerHTML = blurOk
-    ? `<div class="sld"><span>Размытие</span><input type="range" id="blurR" min="0" max="100" step="5" value="${cfg.blur}" style="--p:${cfg.blur}%"><b id="blurV">${cfg.blur}%</b></div>` : '';
+  const sl = (id, name, v) => `<div class="sld"><span>${name}</span><input type="range" id="${id}" min="0" max="100" step="5" value="${v}" style="--p:${v}%"><b id="${id}V">${v}%</b></div>`;
+  $('blurBox').innerHTML = cfg.style === 'clear'
+    ? sl('cblurR', 'Размытие', cfg.cblur ?? 55) + sl('seeR', 'Прозрачность', cfg.see ?? 65)
+      + (A.blurOk && !A.blurOk() ? `<div class="sldn">Размытие на этом телефоне выключено (Android 12+, без режима энергосбережения) — будет просто прозрачно</div>` : '')
+    : blurOk ? `<div class="sld"><span>Размытие</span><input type="range" id="blurR" min="0" max="100" step="5" value="${cfg.blur}" style="--p:${cfg.blur}%"><b id="blurV">${cfg.blur}%</b></div>` : '';
   $('fx').innerHTML =
     `<div class="tgr" data-tg="tilt"><div>3D-стекло 📱<small>наклони телефон — клавиши и фон оживают</small></div><div class="tg ${cfg.tilt ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="words"><div>Живой текст ✨<small>«огонь», «дождь», «снег»… — клавиатура реагирует</small></div><div class="tg ${cfg.words ? 'on' : ''}"></div></div>`
@@ -3546,6 +3572,16 @@ setPanel.addEventListener('input', e => {
   cfg.blur = v;
   clearTimeout(blurT); blurT = setTimeout(() => makeFrost(true), 140);
 });
+// прозрачная клавиатура: размытие и прозрачность — сразу видно на клавиатуре
+setPanel.addEventListener('input', e => {
+  const id = e.target.id; if (id !== 'cblurR' && id !== 'seeR') return;
+  const v = +e.target.value;
+  e.target.style.setProperty('--p', v + '%'); $(id + 'V').textContent = v + '%';
+  if (v !== (id === 'seeR' ? cfg.see : cfg.cblur)) A.haptic();
+  if (id === 'seeR') { cfg.see = v; document.documentElement.style.setProperty('--clr', (100 - v) + '%'); }
+  else { cfg.cblur = v; applyClear(); }
+});
+setPanel.addEventListener('change', e => { if (e.target.id === 'cblurR' || e.target.id === 'seeR') store('cfg', JSON.stringify(cfg)); });
 setPanel.addEventListener('keydown', e => { if (e.target.id === 'phInput' && e.key === 'Enter') LOCAL_ACT.addPhraseApp(); });
 // громкость звука клавиш
 setPanel.addEventListener('input', e => {
