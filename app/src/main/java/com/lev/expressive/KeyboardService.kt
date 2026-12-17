@@ -186,10 +186,9 @@ class KeyboardService : InputMethodService() {
             container = this
             // полоска навигации снизу: клавиатура заходит под неё, а клавиши поднимаем на её высоту
             setOnApplyWindowInsetsListener { v, ins ->
-                val nb = if (Build.VERSION.SDK_INT >= 30 && !sysPads) ins.getInsets(WindowInsets.Type.navigationBars()).bottom else 0
-                if (nb != navPx) { navPx = nb; fitHeight() }
-                sendNav()
-                if (nb > 0) checkGap(v, nb)
+                val nb = if (Build.VERSION.SDK_INT >= 30) ins.getInsets(WindowInsets.Type.navigationBars()).bottom else 0
+                computeNav(nb)
+                if (navPx > 0) checkGap(v, navPx)
                 ins
             }
         }
@@ -236,6 +235,24 @@ class KeyboardService : InputMethodService() {
             val sh = (getSystemService(Context.WINDOW_SERVICE) as WindowManager).currentWindowMetrics.bounds.height()
             if (sh - (loc[1] + v.height) >= nb / 2) { sysPads = true; navPx = 0; fitHeight(); sendNav(); if (navColor != 0) window.window?.navigationBarColor = navColor }
         }, 300)
+    }
+    // высота полоски снизу. Когда клавиатура открыта, Android рисует там свои кнопки (▽ и ⌨) —
+    // их рамка выше, чем полоска жестов, поэтому берём максимум, чтобы клавиши их не задевали
+    private fun computeNav(fromInsets: Int = 0) {
+        if (Build.VERSION.SDK_INT < 30 || sysPads) { if (navPx != 0) { navPx = 0; fitHeight() }; sendNav(); return }
+        var nb = fromInsets
+        try {
+            val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            nb = maxOf(nb, wm.currentWindowMetrics.windowInsets.getInsets(WindowInsets.Type.navigationBars()).bottom)
+        } catch (e: Exception) {}
+        try { window.window?.decorView?.rootWindowInsets?.let { nb = maxOf(nb, it.getInsets(WindowInsets.Type.navigationBars()).bottom) } } catch (e: Exception) {}
+        if (nb > 0) {
+            val id = resources.getIdentifier("navigation_bar_frame_height", "dimen", "android")
+            val frame = if (id > 0) resources.getDimensionPixelSize(id) else (48 * resources.displayMetrics.density).toInt()
+            nb = maxOf(nb, frame)
+        }
+        if (nb != navPx) { navPx = nb; fitHeight() }
+        sendNav()
     }
     private fun sendNav() {
         if (loaded) js("window.setNav&&setNav(${navPx / resources.displayMetrics.density})")
@@ -300,6 +317,7 @@ class KeyboardService : InputMethodService() {
         super.onWindowShown()
         wakeWeb()
         tiltShown = true; tiltStart()
+        computeNav()
     }
 
     override fun onWindowHidden() {

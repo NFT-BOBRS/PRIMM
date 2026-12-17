@@ -634,6 +634,8 @@ body.pagemode .bgb{height:60px;border-radius:30px;font-size:15px;transition:tran
 body.pagemode .bgb:first-child{background:var(--accent);color:var(--onAccent)}
 body.pagemode #blurBox:not(:empty){margin-top:10px}
 body.pagemode #blurBox .sld{background:var(--bg);border-radius:22px}
+body.pagemode #keyx .sld{background:var(--bg);border-radius:22px;margin-bottom:6px}
+#keyx .sld{margin-bottom:4px}
 .sldn{font-size:12px;opacity:.6;padding:6px 6px 0;line-height:1.35}
 body.pagemode #blurBox{display:flex;flex-direction:column;gap:6px}
 body.pagemode .fonts{gap:8px}
@@ -2656,7 +2658,7 @@ function applySize() {
   document.documentElement.style.setProperty('--fs', z.fs);
   document.body.classList.toggle('mini', cfg.size === 'xs');
   const extra = tr.on || es.on || ph.on;
-  if (A.setHeight) A.setHeight(z.h + (extra ? 96 : 0), !extra);
+  if (A.setHeight) A.setHeight(z.h + (extra ? 96 : 0) + (+cfg.navx || 0), !extra);
 }
 
 const active = new Map();
@@ -3520,7 +3522,7 @@ const FONTS = [
 ];
 
 let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
-  lite: false, blur: 0, cblur: 55, see: 65, langs: ['ru', 'en'], caps: true, learn: true, predict: true, sound: 'off', vol: 60,
+  lite: false, blur: 0, cblur: 55, see: 65, langs: ['ru', 'en'], caps: true, navx: 0, learn: true, predict: true, sound: 'off', vol: 60,
   eggs: true, sched: false, from: 21, to: 7, one: 'off',
   calc: true, translit: false, incog: false, gest: true, live: 'off', adapt: true, tilt: false, words: true, lastSnd: 'click',
   phr: ['Скоро буду!', 'Ок, договорились 👍', 'Перезвоню позже', 'Спасибо!'] };
@@ -3533,7 +3535,7 @@ function reloadCfg() {
   try { c = JSON.parse(store('cfg') || '{}'); } catch (e) { return; }
   cfg = Object.assign({ ...CFG0 }, c);
   fixLang();
-  loadFont(); applyTheme(); applySize(); applySnow(); applySound(); applyOne(); applyLive(); applyIncog(); applyTilt();
+  loadFont(); applyTheme(); applySize(); applySnow(); applySound(); applyOne(); applyLive(); applyIncog(); applyTilt(); setNav();
   lastSig = ''; render();
   if (panel === 'set' || MODE === 'settings') renderSettings();
 }
@@ -3615,7 +3617,8 @@ function applyClear() {
   A.setBlur(cfg.style === 'clear' && !cfg.lite ? Math.round((cfg.cblur ?? 55) * .6) : 0);   // 0..100% → 0..60dp
 }
 // высота полоски навигации (жесты/кнопки) — клавиатура рисуется и под ней
-function setNav(dp) { document.documentElement.style.setProperty('--nav', Math.max(0, Math.round(dp)) + 'px'); }
+let navDp = 0;
+function setNav(dp) { if (dp !== undefined) navDp = Math.max(0, Math.round(dp)); document.documentElement.style.setProperty('--nav', (navDp + (+cfg.navx || 0)) + 'px'); }
 function saveCfg() { store('cfg', JSON.stringify(cfg)); applyTheme(); renderSettings(); }
 
 let lastSetSig = '';
@@ -3658,7 +3661,8 @@ function renderSettings() {
     const L = LANGI[l], on = ml.includes(l);
     return `<div class="tgr" data-lg="${l}"><div>${esc(L.name)}<small>${L.ru}${HAS_DICT(l) ? ' · <b>Т9 и свайп</b>' : ''}${on && ml.length === 1 ? ' · последний язык не выключить' : ''}</small></div><div class="tg ${on ? 'on' : ''}"></div></div>`;
   }).join('');
-  $('keyx').innerHTML = `<div class="tgr" data-tg="digits"><div>Цифры над буквами<small>подписи на верхнем ряду</small></div><div class="tg ${cfg.digits ? 'on' : ''}"></div></div>`;
+  $('keyx').innerHTML = `<div class="sld"><span>Отступ снизу</span><input type="range" id="navxR" min="0" max="40" step="2" value="${cfg.navx || 0}" style="--p:${(cfg.navx || 0) / .4}%"><b id="navxRV">${cfg.navx || 0}</b></div>`
+    + `<div class="tgr" data-tg="digits"><div>Цифры над буквами<small>подписи на верхнем ряду</small></div><div class="tg ${cfg.digits ? 'on' : ''}"></div></div>`;
   $('liveSeg').innerHTML = LIVE_LIST.map(([id, n]) => `<div class="${cfg.live === id ? 'sel' : ''}" data-live="${id}">${n}</div>`).join('');
   $('perf').innerHTML = `<div class="tgr" data-tg="lite"><div>Турбо-режим ⚡<small>без анимаций и теней — если клавиатура лагает</small></div><div class="tg ${cfg.lite ? 'on' : ''}"></div></div>`;
   const blurOk = hasBg || cfg.style === 'glass' || cfg.style === 'matte';
@@ -3792,6 +3796,14 @@ setPanel.addEventListener('input', e => {
   else { cfg.cblur = v; applyClear(); }
 });
 setPanel.addEventListener('change', e => { if (e.target.id === 'cblurR' || e.target.id === 'seeR') store('cfg', JSON.stringify(cfg)); });
+// если клавиши задевают системные кнопки снизу — поднять их
+setPanel.addEventListener('input', e => {
+  if (e.target.id !== 'navxR') return;
+  const v = +e.target.value; if (v !== cfg.navx) A.haptic();
+  cfg.navx = v; e.target.style.setProperty('--p', v / .4 + '%'); $('navxRV').textContent = v;
+  setNav(); applySize();
+});
+setPanel.addEventListener('change', e => { if (e.target.id === 'navxR') saveCfg(); });
 setPanel.addEventListener('keydown', e => { if (e.target.id === 'phInput' && e.key === 'Enter') LOCAL_ACT.addPhraseApp(); });
 // громкость звука клавиш
 setPanel.addEventListener('input', e => {
