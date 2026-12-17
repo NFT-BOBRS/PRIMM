@@ -3363,9 +3363,9 @@ function voiceFormat(t) {
   for (const [re, p] of VPUNCT) t = t.replace(re, p);
   t = t.replace(/\s+([,.!?:])/g, '$1').replace(/([,.!?:])(?=[\p{L}\p{N}])/gu, '$1 ').replace(/\n /g, '\n');
   const base = vBase ?? ctxBefore;
-  const capStart = !base.trim() || /[.!?…\n]\s*$/.test(base);
+  const capStart = cfg.caps !== false && (!base.trim() || /[.!?…\n]\s*$/.test(base));
   if (capStart) t = t.replace(/^(\s*)(\p{Ll})/u, (m, a, c) => a + up(c));
-  t = t.replace(/([.!?]\s+|\n)(\p{Ll})/gu, (m, a, c) => a + up(c));
+  if (cfg.caps !== false) t = t.replace(/([.!?]\s+|\n)(\p{Ll})/gu, (m, a, c) => a + up(c));
   if (base && !/[\s\n]$/.test(base) && !/^[,.!?:\n]/.test(t)) t = ' ' + t;
   return t;
 }
@@ -3520,7 +3520,7 @@ const FONTS = [
 ];
 
 let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
-  lite: false, blur: 0, cblur: 55, see: 65, langs: ['ru', 'en'], learn: true, predict: true, sound: 'off', vol: 60,
+  lite: false, blur: 0, cblur: 55, see: 65, langs: ['ru', 'en'], caps: true, learn: true, predict: true, sound: 'off', vol: 60,
   eggs: true, sched: false, from: 21, to: 7, one: 'off',
   calc: true, translit: false, incog: false, gest: true, live: 'off', adapt: true, tilt: false, words: true, lastSnd: 'click',
   phr: ['Скоро буду!', 'Ок, договорились 👍', 'Перезвоню позже', 'Спасибо!'] };
@@ -3646,6 +3646,7 @@ function renderSettings() {
     + `<div class="tgr" data-tg="predict"><div>Следующее слово<small>подсказывает после пробела</small></div><div class="tg ${cfg.predict ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="calc"><div>Калькулятор в тексте 🧮<small>пишешь «90*3» — сверху видно ответ</small></div><div class="tg ${cfg.calc ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="translit"><div>Транслит<small>на английской раскладке: privet → привет</small></div><div class="tg ${cfg.translit ? 'on' : ''}"></div></div>`
+    + `<div class="tgr" data-tg="caps"><div>Авто-заглавная<small>большая буква в начале и после точки</small></div><div class="tg ${cfg.caps !== false ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="gest"><div>Жесты<small>⌫ влево — стереть слово · пробел вниз — спрятать</small></div><div class="tg ${cfg.gest ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="adapt"><div>Подстройка под пальцы 🎯<small>учится, куда ты на самом деле жмёшь, — меньше опечаток</small></div><div class="tg ${cfg.adapt ? 'on' : ''}"></div></div>`;
   $('priv').innerHTML = `<div class="tgr" data-tg="incog"><div>Инкогнито 🕶<small>не запоминать слова, буфер и статистику · в паролях включается само</small></div><div class="tg ${cfg.incog ? 'on' : ''}"></div></div>`
@@ -3760,6 +3761,7 @@ setPanel.addEventListener('click', e => {
     if (tg.dataset.tg === 'digits') { lastSig = ''; render(); }
     if (tg.dataset.tg === 'snow' || tg.dataset.tg === 'lite') { applySnow(); applyLive(true); }
     if (tg.dataset.tg === 'incog') applyIncog();
+    if (tg.dataset.tg === 'caps' && cfg.caps === false && shift === 1) { shift = 0; applyCase(); }
     if (tg.dataset.tg === 'tilt' || tg.dataset.tg === 'lite') applyTilt();
     if (tg.dataset.tg === 'calc' || tg.dataset.tg === 'translit') setWord(curWord);
   }
@@ -4102,6 +4104,7 @@ function setMode(m) {
 function autoCaps(on, local) {
   if ((tr.on || es.on || ph.on) && !local) return;
   if (shift === 2 || layer !== 'abc') return;
+  if (cfg.caps === false) on = false;                    // авто-заглавная выключена в настройках
   shift = on ? 1 : 0;
   applyCase();
 }
