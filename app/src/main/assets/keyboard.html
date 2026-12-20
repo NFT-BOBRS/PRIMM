@@ -88,6 +88,53 @@ svg{width:22px;height:22px;display:block}
 .shift.on{background:var(--accent);color:var(--onAccent);border-radius:999px}
 .shift.lock::after{content:"";position:absolute;bottom:7px;width:14px;height:3px;border-radius:2px;background:currentColor}
 
+/* ================= панель редактирования ================= */
+#editPanel{flex:1;min-height:0;display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:1fr auto;gap:6px;animation:panelIn .5s var(--spring)}
+.edp{display:grid;grid-template-columns:1fr 1.15fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:5px;min-height:0}
+.edp [data-ed=up]{grid-column:2;grid-row:1}.edp [data-ed=left]{grid-column:1;grid-row:2}.edp [data-ed=sel]{grid-column:2;grid-row:2}
+.edp [data-ed=right]{grid-column:3;grid-row:2}.edp [data-ed=down]{grid-column:2;grid-row:3}
+.ea,.ebx{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--fn);color:var(--fnText);border-radius:16px;font-size:13px;font-weight:600;
+  transition:transform .35s var(--spring),border-radius .35s var(--spring),background .2s;text-align:center;line-height:1.15}
+.ea svg,.ebx svg{width:24px;height:24px}
+.ea:active,.ebx:active{transform:scale(.92);border-radius:24px}
+.ea.sel{background:var(--key);color:var(--keyText);font-size:12px;border-radius:50%}
+.ea.sel.on{background:var(--accent);color:var(--onAccent);border-radius:18px}
+.edr{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px;min-height:0}
+.edr .ebx:nth-child(1){border-radius:22px 10px 10px 10px}.edr .ebx:nth-child(4){border-radius:10px 10px 22px 10px}
+.edb{grid-column:1/3;display:grid;grid-template-columns:1fr .7fr 1fr;gap:5px;height:46px}
+.edb .ebx{border-radius:23px}
+.edb [data-ed=bksp]{background:var(--press)}
+.st-matte .ea,.st-glass .ea,.st-matte .ebx,.st-glass .ebx{background:var(--tint)}
+.st-matte .ea.sel.on,.st-glass .ea.sel.on{background:var(--accent)}
+/* ================= эмодзи-микс ================= */
+#mixPanel{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;animation:panelIn .5s var(--spring)}
+.mxt{display:flex;align-items:center;gap:6px;height:64px}
+.mxt b{font-size:18px;opacity:.5}
+.mxs{width:52px;height:52px;border-radius:18px;background:var(--key);display:grid;place-items:center;font-size:30px;
+  transition:transform .4s var(--spring),border-radius .4s var(--spring),box-shadow .2s}
+.mxs.on{box-shadow:0 0 0 2.5px var(--accent);border-radius:26px}
+.mxs:empty::after{content:"?";font-size:20px;opacity:.35}
+#mxCv{width:64px;height:64px;flex:none}
+.mxgo{margin-left:auto;height:44px;padding:0 16px;border-radius:22px;background:var(--accent);color:var(--onAccent);display:flex;align-items:center;font-size:14px;font-weight:700;
+  transition:transform .4s var(--spring),border-radius .4s var(--spring)}
+.mxgo:active{transform:scale(.92);border-radius:14px}
+.mxm{display:flex;gap:5px;overflow-x:auto;flex:none}
+.mxm::-webkit-scrollbar{display:none}
+.mxm div{flex:none;height:32px;padding:0 13px;border-radius:16px;background:var(--fn);color:var(--fnText);display:flex;align-items:center;font-size:13px;font-weight:600;transition:background .2s}
+.mxm div.on{background:var(--accent);color:var(--onAccent)}
+.mxg{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;align-content:start;touch-action:pan-y}
+.mxg::-webkit-scrollbar{display:none}
+.mxg div{height:40px;display:grid;place-items:center;font-size:27px;border-radius:12px;transition:transform .3s var(--spring),background .2s}
+.mxg div:active{transform:scale(.85);background:var(--press)}
+.st-matte .mxs,.st-glass .mxs,.st-matte .mxm div:not(.on),.st-glass .mxm div:not(.on){background:var(--tint)}
+/* ================= закрепы в буфере ================= */
+.cph{grid-column:1/3;font-size:12px;font-weight:700;opacity:.6;padding:2px 4px 0;letter-spacing:.3px}
+.card .pin{position:absolute;bottom:6px;right:6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;opacity:.45}
+.card .pin svg,.card .x svg{width:16px;height:16px}
+.card.pinned{background:color-mix(in srgb,var(--accent) 16%,var(--key))}
+.card.pinned .pin{opacity:1;color:var(--accent)}
+.st-matte .card.pinned,.st-glass .card.pinned{background:color-mix(in srgb,var(--accent) 22%,var(--tint))}
+
 /* панель буфера обмена */
 #clipPanel{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;animation:fade .3s}
 .ph{display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 8px;font-size:16px;font-weight:600}
@@ -519,6 +566,44 @@ body.pagemode .heat small{font-size:13px}
 .shi[data-i=look]>i{border-radius:50%;background:var(--accent);color:var(--onAccent)}
 .shi[data-i=type]>i{border-radius:50% 50% 50% 12px;background:var(--press)}
 .shi[data-i=langs]>i{border-radius:50%;background:var(--press)}
+.shi[data-i=layout]>i{border-radius:14px 14px 50% 14px}
+/* ----- редактор раскладки ----- */
+.lyl{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.lyl div{height:32px;padding:0 13px;border-radius:16px;background:var(--fn);color:var(--fnText);display:flex;align-items:center;font-size:13px;font-weight:600}
+.lyl div.on{background:var(--accent);color:var(--onAccent)}
+.lyk{display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:18px;background:var(--fn)}
+.lyr{display:flex;gap:3px;justify-content:center}
+.lyc,.lya{min-width:0;height:40px;padding:0 2px;flex:1 1 0;max-width:40px;border-radius:9px;background:var(--key);display:grid;place-items:center;font-size:17px;
+  transition:transform .35s var(--spring),border-radius .35s var(--spring),background .2s,box-shadow .2s;white-space:nowrap;overflow:hidden}
+.lyc.sel{background:var(--accent);color:var(--onAccent);transform:scale(1.12);border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.lyc.mine{box-shadow:inset 0 0 0 2px var(--accent)}
+.lya{background:transparent;border:2px dashed color-mix(in srgb,var(--keyText) 30%,transparent);font-size:18px;opacity:.7;max-width:30px}
+.lyh{font-size:12.5px;opacity:.65;margin:8px 4px;line-height:1.35;text-align:center}
+.lyact{display:flex;gap:6px;justify-content:center;margin:6px 0;flex-wrap:wrap}
+.lyact div,.lyadd .ch2{height:36px;padding:0 14px;border-radius:18px;background:var(--fn);color:var(--fnText);display:flex;align-items:center;font-size:13px;font-weight:600}
+.lyact .dng{background:#B3261E;color:#fff}
+.lyadd{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.lyadd .ch2{min-width:40px;justify-content:center;font-size:17px;padding:0 10px}
+.lyadd input{flex:1 1 140px;height:36px;border:0;outline:0;border-radius:18px;padding:0 14px;background:var(--key);color:var(--keyText);font:inherit;font-size:15px}
+body.pagemode .lyk{background:var(--bg);border-radius:24px;padding:10px}
+body.pagemode .lyc,body.pagemode .lya{height:46px;max-width:44px;font-size:19px}
+.st-matte .lyc,.st-glass .lyc,.st-matte .lyl div:not(.on),.st-glass .lyl div:not(.on){background:var(--tint)}
+/* ----- галерея тем ----- */
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gt{border-radius:20px;background:var(--key);padding:7px 7px 9px;display:flex;flex-direction:column;gap:6px;transition:transform .35s var(--spring),border-radius .35s var(--spring)}
+.gt:active{transform:scale(.95);border-radius:26px}
+.gt.on{box-shadow:0 0 0 2.5px var(--accent)}
+.gpv{height:62px;border-radius:14px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:6px;overflow:hidden}
+.gpv i{display:flex;gap:3px}.gpv i b{flex:1;height:13px;border-radius:4px}
+.gpv i b.sp{flex:4}
+.gt span{font-size:13px;font-weight:650;padding:0 4px}
+.gt small{font-size:11px;opacity:.55;padding:0 4px;margin-top:-4px}
+.galh{font-size:12.5px;opacity:.6;text-align:center;margin:8px 0 2px}
+body.pagemode .gal{gap:8px}
+body.pagemode .gt{background:var(--bg);border-radius:24px}
+body.pagemode .gpv{height:78px}
+.st-matte .gt,.st-glass .gt{background:var(--tint)}
+
 #langList .tgr small b{font-weight:600;color:var(--accent)}
 .shi[data-i=keys]>i{border-radius:12px 50% 50% 50%}
 .shi[data-i=fx]>i{border-radius:50% 14px;background:var(--accent);color:var(--onAccent)}
@@ -825,7 +910,7 @@ body.pagemode [data-g=share] .gi{border-radius:50% 50% 18px 50%;background:var(-
 .st-matte .vb:not(.pri),.st-glass .vb:not(.pri),.st-matte .vlang,.st-glass .vlang{background:var(--tint)}
 
 #menuPanel{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:4px 6px 8px;animation:fade .25s}
-#menuGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 4px}
+#menuGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px}
 .mt{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600;animation:pop .5s var(--spring) backwards}
 .mt .mi{width:54px;height:54px;display:grid;place-items:center;background:var(--fn);color:var(--fnText);border-radius:20px;
   transition:border-radius .45s var(--spring),transform .4s var(--spring),background .2s}
@@ -837,6 +922,8 @@ body.pagemode [data-g=share] .gi{border-radius:50% 50% 18px 50%;background:var(-
 .mt:nth-child(3) .mi{border-radius:16px}
 .mt:nth-child(4) .mi{border-radius:24px 8px}
 .mt:nth-child(5) .mi{border-radius:50% 50% 16px 50%}
+.mt:nth-child(6) .mi{border-radius:12px 50% 50% 50%;background:var(--accent);color:var(--onAccent)}
+.mt:nth-child(7) .mi{border-radius:50% 14px}
 .mt.acc .mi{background:var(--accent);color:var(--onAccent)}
 .mt.on .mi{background:var(--accent);color:var(--onAccent)}
 #menuQuick{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
@@ -947,6 +1034,29 @@ body.pagemode #sheen{display:none!important}
   <div class="vtxt" id="vTxt"></div>
   <div class="vbot"><div class="vb" id="vKbd"></div><div class="vb" id="vDel"></div><div class="vb pri" id="vDone">Готово</div></div>
 </div>
+<div id="editPanel" class="hidden">
+  <div class="edp">
+    <div class="ea" data-ed="up"></div>
+    <div class="ea" data-ed="left"></div><div class="ea sel" data-ed="sel">Выделять</div><div class="ea" data-ed="right"></div>
+    <div class="ea" data-ed="down"></div>
+  </div>
+  <div class="edr">
+    <div class="ebx" data-ed="all">Выделить всё</div>
+    <div class="ebx" data-ed="copy">Копировать</div>
+    <div class="ebx" data-ed="paste">Вставить</div>
+    <div class="ebx" data-ed="cut">Вырезать</div>
+  </div>
+  <div class="edb"><div class="ebx" data-ed="home">⇤ В начало</div><div class="ebx" data-ed="bksp"></div><div class="ebx" data-ed="end">В конец ⇥</div></div>
+</div>
+<div id="mixPanel" class="hidden">
+  <div class="mxt">
+    <div class="mxs on" data-slot="0"></div><b>+</b><div class="mxs" data-slot="1"></div><b>=</b>
+    <canvas id="mxCv" width="256" height="256"></canvas>
+    <div class="mxgo" id="mxGo">Отправить</div>
+  </div>
+  <div class="mxm" id="mxModes"></div>
+  <div class="mxg" id="mxGrid"></div>
+</div>
 <div id="menuPanel" class="hidden"><div id="menuGrid"></div><div id="menuQuick"></div></div>
 <div id="oneBar"><div id="oneFlip"></div><div id="oneOff"></div></div>
 <canvas id="egg"></canvas>
@@ -995,6 +1105,10 @@ body.pagemode #sheen{display:none!important}
     <div class="sec">Приватность</div><div id="priv" class="rows"></div></section>
   <section class="grp" data-g="perf" data-p="fx"><header class="gh"><i class="gi"></i><div><b>Скорость</b><small>если старый телефон тормозит</small></div></header>
     <div class="sec">Скорость</div><div id="perf" class="rows"></div></section>
+  <section class="grp" data-g="lay" data-p="layout"><header class="gh"><i class="gi"></i><div><b>Своя раскладка</b><small>меняй клавиши местами, добавляй свои</small></div></header>
+    <div class="sec">Своя раскладка</div><div id="layEd"></div></section>
+  <section class="grp" data-g="gal" data-p="share"><header class="gh"><i class="gi"></i><div><b>Галерея тем</b><small>темы от PRIMM и подписчиков</small></div></header>
+    <div class="sec">Галерея</div><div id="galBox"></div></section>
   <section class="grp" data-g="share" data-p="share"><header class="gh"><i class="gi"></i><div><b>Темы от комьюнити</b><small>поделись своей темой кодом</small></div></header>
     <div class="sec">Темы от комьюнити</div><div id="shareBox"></div></section>
 </div>
@@ -1008,6 +1122,7 @@ body.pagemode #sheen{display:none!important}
 <script src="emoji_kw.js"></script>
 <script src="dict.js"></script>
 <script src="bigdict.js"></script>
+<script src="themes.js"></script>
 <script>
 // ---------- пружины: считаем настоящую физику и превращаем в CSS-кривую ----------
 (function () {
@@ -1116,6 +1231,8 @@ const LANG_DEFS = [
 ];
 const LANGI = Object.fromEntries(LANG_DEFS.map(([id, name, ru, rows, alt, abc, loc]) => [id, { id, name, ru, rows, alt, abc: abc || 'ABC', loc }]));
 const LAYOUTS = Object.fromEntries(LANG_DEFS.map(d => [d[0], d[3]]));
+// своя раскладка (редактор в настройках) или стандартная
+function layRows(l) { const c = cfg.lay && cfg.lay[l]; return Array.isArray(c) && c.length === 3 ? c : LAYOUTS[l].map(r => [...r]); }
 const HAS_DICT = l => l === 'ru' || l === 'en';                 // словари Т9/свайпа есть для этих
 const LG = () => LANGI[lang] || LANGI.ru;
 const up = c => LG().loc ? c.toLocaleUpperCase(LG().loc) : c.toUpperCase();
@@ -1159,7 +1276,7 @@ function key(k, label, cls = '', extra = '') {
 }
 
 function render() {
-  const rows = layer === 'abc' ? LAYOUTS[lang] : layer === 'sym' ? SYM : SYM2;
+  const rows = layer === 'abc' ? layRows(lang) : layer === 'sym' ? SYM : SYM2;
   const pad = layer === 'abc' && rows[1].length === rows[0].length - 1;
   const ALT = layer === 'abc' ? LG().alt : {};
   let h = '';
@@ -2178,17 +2295,19 @@ const FONT_IDS = ['system', 'nunito', 'comfortaa', 'unbounded', 'mono', 'caveat'
 const SOUND_IDS = { includes: id => SOUNDS.some(x => x[0] === id) };
 function themeCode() {
   const font = FONT_IDS.includes(cfg.font) ? cfg.font : 'system', snd = SOUND_IDS.includes(cfg.sound) ? cfg.sound : 'off';
-  return ['PRIMM', cfg.style, cfg.color, cfg.mode, font, cfg.blur, snd, cfg.vol, (cfg.snow ? 's' : '') + (cfg.digits ? 'd' : '') || '0'].join('-');
+  return ['PRIMM', cfg.style, cfg.color, cfg.mode, font, cfg.blur, snd, cfg.vol, (cfg.snow ? 's' : '') + (cfg.digits ? 'd' : '') || '0'].join('-')
+    + (LIVE[cfg.live] ? '-L' + cfg.live : '');
 }
 function applyThemeCode(txt) {
-  const m = String(txt || '').match(/PRIMM-([a-z0-9]+)-([a-z]+)-([a-z]+)-([a-z]+)-(\d+)-([a-z]+)-(\d+)-([sd0]+)/i);
+  const m = String(txt || '').match(/PRIMM-([a-z0-9]+)-([a-z]+)-([a-z]+)-([a-z]+)-(\d+)-([a-z]+)-(\d+)-([sd0]+)(?:-L([a-z]+))?/i);
   if (!m) return false;
-  const [, st, col, mode, font, blur, snd, vol, fl] = m;
+  const [, st, col, mode, font, blur, snd, vol, fl, live] = m;
+  cfg.live = live && LIVE[live] ? live : 'off';
   if (!STYLES.some(x => x.id === st) || !PRESETS.some(x => x.id === col) || !MODES.some(x => x[0] === mode)) return false;
   Object.assign(cfg, { style: st, color: col, mode, font: FONT_IDS.includes(font) ? font : 'system',
     blur: Math.min(100, +blur), sound: SOUND_IDS.includes(snd) ? snd : 'off', vol: Math.max(5, Math.min(100, +vol)),
     snow: fl.includes('s'), digits: fl.includes('d') });
-  saveCfg(); applySound(); applySnow(); lastSig = ''; render();
+  saveCfg(); applySound(); applySnow(); applyLive(true); lastSig = ''; render();
   return true;
 }
 function toast(t) {
@@ -2209,6 +2328,10 @@ const LOCAL_ACT = {
     const i = $('phInput'), t = i && i.value.trim();
     if (!t) { i && i.focus(); return; }
     cfg.phr = [...cfg.phr, t]; saveCfg();
+  },
+  suggestTheme() {
+    const url = 'https://github.com/NFT-BOBRS/PRIMM/issues/new?title=' + encodeURIComponent('Тема для галереи') + '&body=' + encodeURIComponent('Название: \nКод: ' + themeCode());
+    if (A.openUrl) A.openUrl(url); else { if (A.copyText) A.copyText(themeCode()); toast('Код темы скопирован — пришли его в канал'); }
   },
   copyTheme() { if (A.copyText) A.copyText(themeCode()); if (!MODE) toast('Код темы скопирован'); },
   shareTheme() { if (A.share) A.share('Моя тема для клавиатуры PRIMM 🎨\nВставь код в настройках → «Темы от комьюнити»:\n' + themeCode()); },
@@ -2547,14 +2670,16 @@ addEventListener('resize', () => { clearTimeout(liveRT); liveRT = setTimeout(() 
 // =====================================================================
 // МЕНЮ: все кнопки (буфер, эмодзи, переводчик, ✨, шрифты, фразы, настройки) — в одной
 // =====================================================================
-const MENU = [['tr', 'Переводчик'], ['ai', 'Исправить'], ['fnt', 'Шрифты'], ['phr', 'Фразы'], ['kao', 'Каомодзи']];
+const MENU = [['tr', 'Переводчик'], ['ai', 'Исправить'], ['fnt', 'Шрифты'], ['phr', 'Фразы'], ['edit', 'Редактор'], ['mix', 'Микс эмодзи'], ['kao', 'Каомодзи']];
 let menuSig = '';
 function renderMenu() {
   const sig = [!!fancy, cfg.one, !!cfg.incog, isDark(), cfg.style].join('|');
   if (sig === menuSig) return;                      // ничего не поменялось — не пересобираем (анимация плиток всё равно играет)
   menuSig = sig;
   const icon = id => id === 'set' ? (setBtn.querySelector('.gear') || setBtn).outerHTML
-    : id === 'kao' ? '<b class="fa" style="font-size:19px;font-weight:700">ツ</b>' : $(id + 'Btn').innerHTML;
+    : id === 'kao' ? '<b class="fa" style="font-size:19px;font-weight:700">ツ</b>'
+    : id === 'edit' ? S('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', true)
+    : id === 'mix' ? '<b style="font-size:20px">🧪</b>' : $(id + 'Btn').innerHTML;
   $('menuGrid').innerHTML = MENU.map(([id, n], i) =>
     `<div class="mt ${id === 'fnt' && fancy ? 'on' : ''} ${id === 'set' ? 'acc' : ''}" data-mi="${id}" style="animation-delay:${i * 22}ms"><div class="mi">${icon(id)}</div>${n}</div>`).join('');
   const Q = [['one', '🤚 Одной рукой', cfg.one !== 'off'], ['incog', '🕶 Инкогнито', !!cfg.incog], ['dark', '🌙 Тёмная', isDark()]];
@@ -2571,6 +2696,7 @@ $('menuPanel').addEventListener('click', e => {
   const t = e.target.closest('[data-mi]'), q = e.target.closest('[data-mq]');
   if (t) {
     const id = t.dataset.mi;
+    if (id === 'edit' || id === 'mix') { openPanel(id); return; }
     if (id === 'kao') { openPanel('emo'); const sec = emoGrid.querySelector('[data-sec="kao"]'); if (sec) emoGrid.scrollTo({ top: sec.offsetTop }); markTab(); return; }
     if (id === 'tr' || id === 'ai') openPanel(false);
     else panel = false;                           // кнопка сама откроет свою панель
@@ -3216,6 +3342,108 @@ function typeChar(c) {
   if (shift === 1) { shift = 0; applyCase(); }
 }
 
+// =====================================================================
+// ПАНЕЛЬ РЕДАКТИРОВАНИЯ: стрелки (держишь — повторяются), режим выделения, копировать/вставить
+// =====================================================================
+let edSel = false, edRep = 0, edRepT = 0;
+const ED_ARROW = { up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', left: '<path d="M15 6l-6 6 6 6"/>', right: '<path d="M9 6l6 6-6 6"/>' };
+for (const [k, p] of Object.entries(ED_ARROW)) $('editPanel').querySelector(`[data-ed=${k}]`).innerHTML = S(p, true);
+$('editPanel').querySelector('[data-ed=bksp]').innerHTML = ICON.bksp;
+function edRender() { $('editPanel').querySelector('[data-ed=sel]').classList.toggle('on', edSel); }
+function edDo(a) {
+  if (a === 'sel') { edSel = !edSel; edRender(); return; }
+  if (a === 'up' || a === 'down' || a === 'left' || a === 'right') {
+    const dx = a === 'left' ? -1 : a === 'right' ? 1 : 0, dy = a === 'up' ? -1 : a === 'down' ? 1 : 0;
+    if (A.moveSel) A.moveSel(dx, dy, edSel); else if (A.moveCursor) A.moveCursor(dx, dy);
+    return;
+  }
+  if (a === 'bksp') { OUT.backspace ? OUT.backspace() : press('bksp'); return; }
+  if (A.edit) A.edit(a, edSel);
+  if (a === 'copy') toast('Скопировано');
+  if (a === 'cut' || a === 'paste' || a === 'all') { if (a !== 'all') edSel = false; edRender(); }
+}
+$('editPanel').addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-ed]'); if (!b) return;
+  e.preventDefault(); A.haptic(); const a = b.dataset.ed;
+  edDo(a);
+  clearTimeout(edRepT); clearInterval(edRep);
+  if (ED_ARROW[a] || a === 'bksp') edRepT = setTimeout(() => { edRep = setInterval(() => { edDo(a); if (A.tick) A.tick(); }, 70); }, 380);
+});
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('editPanel').addEventListener(ev, () => { clearTimeout(edRepT); clearInterval(edRep); });
+
+// =====================================================================
+// ЭМОДЗИ-МИКС: два эмодзи → стикер (с белой обводкой, как настоящий)
+// =====================================================================
+const MIX_EMO = [...'😀😂🥹😍🥰😘😎🤓🥳🤩😭😡🤯🥶🥵🤢🤡👻💀👽🤖😈😺🙈🐶🐱🐻🐼🐨🐸🐵🐷🐮🦊🐯🦁🐔🐧🐤🦄🐙🦋🐝🐌🐢🐍🦖🐳🐬🦈🌵🌸🌻🍀🍄🔥⭐🌈☀️🌙❄️⚡💧🍎🍓🍒🍑🍍🥑🍕🍔🍟🌮🍩🍪🎂🍦☕🧋🍿⚽🏀🎮🎧🎸👑💎💰💩❤️💔💜💖✨🎉🎁🚀✈️🏠📱💡💤'];
+const MIX_EMO_L = Array.from(new Intl.Segmenter ? new Intl.Segmenter().segment(MIX_EMO.join('')) : [], x => x.segment).filter(x => x.trim());
+const MIX_MODES = [['mix', 'Смешать'], ['hat', 'Сверху'], ['eyes', 'Глаза'], ['duo', 'Дуэт'], ['in', 'Внутри']];
+const mix = { a: '😎', b: '🔥', slot: 0, mode: 'mix', built: false };
+function mixOpen() {
+  if (!mix.built) {
+    mix.built = true;
+    $('mxGrid').innerHTML = (MIX_EMO_L.length ? MIX_EMO_L : MIX_EMO).map(e => `<div data-me="${e}">${e}</div>`).join('');
+  }
+  mixRender();
+}
+function mixRender() {
+  document.querySelectorAll('.mxs').forEach(el => { el.textContent = el.dataset.slot === '0' ? mix.a : mix.b; el.classList.toggle('on', +el.dataset.slot === mix.slot); });
+  $('mxModes').innerHTML = MIX_MODES.map(([id, n]) => `<div data-mm="${id}" class="${mix.mode === id ? 'on' : ''}">${n}</div>`).join('');
+  drawMix($('mxCv'), 256);
+}
+function emoImg(e, px) {                         // эмодзи → отдельная картинка (чтобы вырезать/красить)
+  const c = document.createElement('canvas'); c.width = c.height = px;
+  const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `${Math.round(px * .82)}px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif`;
+  g.fillText(e, px / 2, px / 2 + px * .04); return c;
+}
+function drawMix(cv, S0) {
+  const g = cv.getContext('2d'), W = S0, A0 = emoImg(mix.a, W), B0 = emoImg(mix.b, W);
+  const c = document.createElement('canvas'); c.width = c.height = W; const x = c.getContext('2d');
+  const at = (img, cx, cy, s, rot = 0, alpha = 1) => { x.save(); x.globalAlpha = alpha; x.translate(cx * W, cy * W); x.rotate(rot); x.drawImage(img, -s * W / 2, -s * W / 2, s * W, s * W); x.restore(); };
+  if (mix.mode === 'mix') {               // A, раскрашенный B, и маленький B в углу
+    at(A0, .5, .52, .84);
+    x.globalCompositeOperation = 'source-atop'; at(B0, .5, .52, 1.15, 0, .42); x.globalCompositeOperation = 'source-over';
+    at(B0, .78, .76, .38, .35);
+  } else if (mix.mode === 'hat') { at(A0, .5, .6, .76); at(B0, .5, .22, .42, -.25); }
+  else if (mix.mode === 'eyes') { at(A0, .5, .52, .86); at(B0, .38, .43, .2, -.1); at(B0, .62, .43, .2, .1); }
+  else if (mix.mode === 'duo') { at(A0, .36, .54, .6, -.18); at(B0, .64, .5, .6, .18); }
+  else {                                  // A внутри большого B
+    at(B0, .5, .5, .96); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0, 0, W, W);
+    x.globalCompositeOperation = 'source-over'; at(A0, .5, .54, .48);
+  }
+  // белая обводка и мягкая тень — как у стикеров
+  const sil = document.createElement('canvas'); sil.width = sil.height = W; const sg = sil.getContext('2d');
+  sg.drawImage(c, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#fff'; sg.fillRect(0, 0, W, W);
+  g.clearRect(0, 0, W, W);
+  const o = W * .035, sc = .9, off = W * (1 - sc) / 2;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = W * .04; g.shadowOffsetY = W * .015;
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.drawImage(sil, off + Math.cos(a) * o, off + Math.sin(a) * o, W * sc, W * sc); }
+  g.restore();
+  g.drawImage(c, off, off, W * sc, W * sc);
+}
+$('mixPanel').addEventListener('click', e => {
+  const sl = e.target.closest('[data-slot]'), me = e.target.closest('[data-me]'), mm = e.target.closest('[data-mm]');
+  if (sl) { A.haptic(); mix.slot = +sl.dataset.slot; mixRender(); return; }
+  if (me) { A.haptic(); mix[mix.slot ? 'b' : 'a'] = me.dataset.me; mix.slot = mix.slot ? 0 : 1; mixRender(); return; }
+  if (mm) { A.haptic(); mix.mode = mm.dataset.mm; mixRender(); return; }
+  if (e.target.closest('#mxGo')) {
+    A.haptic();
+    const cv = document.createElement('canvas'); cv.width = cv.height = 512; drawMix(cv, 512);
+    const b64 = cv.toDataURL('image/png').split(',')[1];
+    const r = A.sendSticker ? A.sendSticker(b64) : 'no';
+    if (r === 'ok') { stat('emo'); openPanel(false); }
+    else if (r === 'clip') toast('Это приложение не принимает стикеры — он в буфере, вставь его');
+    else toast('Не получилось отправить стикер');
+  }
+});
+
+// =====================================================================
+// ЗАКРЕПЫ В БУФЕРЕ: закреплённое не пропадает и всегда сверху
+// =====================================================================
+let PINS = []; try { PINS = JSON.parse(store('pins') || '[]'); } catch (e) { PINS = []; }
+const savePins = () => store('pins', JSON.stringify(PINS.slice(0, 30)));
+const PIN_IC = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 3l6 6-3 1-3.5 3.5L15 18l-2 2-4-4-5 5-1-1 5-5-4-4 2-2 4.5.5L14 6z"/></svg>';
+
 // ---------- буфер обмена ----------
 let clipsDirty = true;
 function onClipsChanged() {
@@ -3226,12 +3454,17 @@ function onClipsChanged() {
 }
 function renderClips() {
   clipsDirty = false;
-  listEl.innerHTML = clips.length
-    ? clips.map((c, i) =>
-        `<div class="card" data-i="${i}" style="animation-delay:${Math.min(i, 10) * 30}ms">
-           <div class="ct">${esc(c)}</div><div class="x" data-del="${i}">${ICON.close}</div>
-         </div>`).join('')
-    : '<div class="empty">Тут появится всё, что ты скопируешь</div>';
+  const pinned = PINS.map((c, i) =>
+    `<div class="card pinned" data-pi="${i}" style="animation-delay:${Math.min(i, 10) * 30}ms">
+       <div class="ct">${esc(c)}</div><div class="x" data-unpin="${i}">${ICON.close}</div><div class="pin" data-unpin="${i}">${PIN_IC}</div>
+     </div>`).join('');
+  const hist = clips.filter(c => !PINS.includes(c)).map(c => {
+    const i = clips.indexOf(c);
+    return `<div class="card" data-i="${i}" style="animation-delay:${Math.min(i, 10) * 30}ms">
+       <div class="ct">${esc(c)}</div><div class="x" data-del="${i}">${ICON.close}</div><div class="pin" data-pin="${i}">${PIN_IC}</div>
+     </div>`; }).join('');
+  listEl.innerHTML = (PINS.length ? '<div class="cph">📌 Закреплённое</div>' + pinned + (hist ? '<div class="cph">Недавнее</div>' : '') : '')
+    + (hist || (PINS.length ? '' : '<div class="empty">Тут появится всё, что ты скопируешь. Нажми 📌 — и запись не пропадёт</div>'));
 }
 
 // свежее копирование: чип "вставить" (2 минуты); первые 15 секунд он важнее подсказок Т9
@@ -3270,6 +3503,10 @@ function openPanel(name) {
   $('fntPanel').classList.toggle('hidden', panel !== 'fnt');
   $('menuPanel').classList.toggle('hidden', panel !== 'menu');
   $('voicePanel').classList.toggle('hidden', panel !== 'voice');
+  $('editPanel').classList.toggle('hidden', panel !== 'edit');
+  $('mixPanel').classList.toggle('hidden', panel !== 'mix');
+  if (panel === 'mix') mixOpen();
+  if (panel !== 'edit' && edSel) { edSel = false; edRender(); }
   micBtn.classList.toggle('on', panel === 'voice');
   if (panel === 'voice') voiceOpen(); else if (vOn || vBusy) voiceOff();
   $('menuBtn').classList.toggle('on', panel === 'menu');
@@ -3481,7 +3718,10 @@ emoBar.addEventListener('pointerdown', e => {
 chip.addEventListener('click', () => { A.haptic(); A.pasteClip(0); chipDismissedAt = Date.now(); updateChip(); });
 $('clearBtn').addEventListener('click', () => { A.haptic(); A.clearClips(); });
 listEl.addEventListener('click', e => {
-  const del = e.target.closest('[data-del]');
+  const del = e.target.closest('[data-del]'), pin = e.target.closest('[data-pin]'), unpin = e.target.closest('[data-unpin]'), pc = e.target.closest('[data-pi]');
+  if (pin) { A.haptic(); const c = clips[+pin.dataset.pin]; if (c && !PINS.includes(c)) { PINS.unshift(c); savePins(); } renderClips(); toast('Закреплено 📌'); return; }
+  if (unpin) { A.haptic(); PINS.splice(+unpin.dataset.unpin, 1); savePins(); renderClips(); return; }
+  if (pc) { A.haptic(); const c = PINS[+pc.dataset.pi]; if (c) OUT.type(c); togglePanel(false); return; }
   if (del) { A.haptic(); A.deleteClip(+del.dataset.del); return; }
   const card = e.target.closest('.card');
   if (card) { A.haptic(); A.pasteClip(+card.dataset.i); togglePanel(false); }
@@ -3522,7 +3762,7 @@ const FONTS = [
 ];
 
 let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
-  lite: false, blur: 0, cblur: 55, see: 65, langs: ['ru', 'en'], caps: true, navx: 0, learn: true, predict: true, sound: 'off', vol: 60,
+  lite: false, blur: 0, cblur: 55, see: 65, langs: ['ru', 'en'], caps: true, lay: {}, navx: 0, learn: true, predict: true, sound: 'off', vol: 60,
   eggs: true, sched: false, from: 21, to: 7, one: 'off',
   calc: true, translit: false, incog: false, gest: true, live: 'off', adapt: true, tilt: false, words: true, lastSnd: 'click',
   phr: ['Скоро буду!', 'Ок, договорились 👍', 'Перезвоню позже', 'Спасибо!'] };
@@ -3687,6 +3927,7 @@ function renderSettings() {
   $('phrAdd').innerHTML = MODE === 'settings'
     ? `<div class="phadd"><input id="phInput" maxlength="300" placeholder="Новая фраза…" enterkeyhint="done"><b data-act="addPhraseApp">＋</b></div>`
     : `<div class="tgr btn" data-act="addPhrase">＋ Новая фраза</div>`;
+  renderLay(); renderGal();
   $('shareBox').innerHTML = `<div class="tcode">${themeCode()}</div><div class="bgr">`
     + `<div class="bgb" data-act="copyTheme">${ICON.copy}Скопировать</div>`
     + (A.share ? `<div class="bgb" data-act="shareTheme">${ICON.share}Отправить</div>` : '')
@@ -3824,6 +4065,7 @@ setPanel.addEventListener('change', e => {
 const SI = {   // значки разделов
   stats: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
   look: '<path d="M12 3a9 9 0 0 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="16.5" cy="11" r="1.3"/>',
+  layout: '<rect x="3" y="5" width="8" height="6" rx="2"/><rect x="13" y="5" width="8" height="6" rx="2"/><rect x="3" y="13" width="18" height="6" rx="2"/>',
   langs: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
   type: '<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>',
   keys: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
@@ -3840,7 +4082,7 @@ const SI = {   // значки разделов
 const si = (k, w = 1.9) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg>`;
 const SET_PAGES = [
   ['look', 'Оформление'], ['langs', 'Языки'], ['type', 'Набор текста'], ['keys', 'Клавиши и звук'], ['fx', 'Эффекты'],
-  ['phr', 'Быстрые фразы'], ['priv', 'Приватность'], ['share', 'Темы от комьюнити'],
+  ['layout', 'Своя раскладка'], ['phr', 'Быстрые фразы'], ['priv', 'Приватность'], ['share', 'Темы от комьюнити'],
 ];
 const SET_TITLE = Object.fromEntries([['stats', 'Статистика'], ...SET_PAGES]);
 let setPage = '', setQuery = '';
@@ -3857,7 +4099,8 @@ function pageSub(id) {
   if (id === 'fx') { const l = on([['tilt', '3D-стекло'], ['words', 'живой текст'], ['eggs', 'пасхалки'], ['snow', 'снег']]); return l.join(', ') || 'всё выключено'; }
   if (id === 'phr') return cfg.phr.length ? cfg.phr.length + ' ' + plural(cfg.phr.length, 'фраза', 'фразы', 'фраз') : 'добавь свои';
   if (id === 'priv') return cfg.incog ? 'инкогнито включено' : udSize() + ' ' + plural(udSize(), 'выученное слово', 'выученных слова', 'выученных слов');
-  if (id === 'share') return 'поделись темой кодом';
+  if (id === 'share') return 'галерея тем и твой код';
+  if (id === 'layout') { const L = Object.keys(cfg.lay || {}).filter(l => LANGI[l]); return L.length ? 'своя: ' + L.map(l => LANGI[l].name).join(', ') : 'как в оригинале'; }
   return '';
 }
 function renderHome() {
@@ -3903,6 +4146,8 @@ function setGo(p) {
   setPage = p;
   if (p === 'stats') renderStats();
   if (!p) renderHome();
+  if (p === 'layout') { ly.lang = myLangs().includes(lang) ? lang : null; ly.sel = ly.add = null; renderLay(); }
+  if (p === 'share') renderGal();
   setShow(dir);
 }
 // поиск по всем настройкам (в приложении)
@@ -3969,6 +4214,127 @@ setPanel.addEventListener('click', e => {
 setPanel.addEventListener('input', e => { if (e.target.id === 'setQ') { setQuery = e.target.value; findSet(setQuery); } });
 // кнопка «назад» телефона в приложении
 window.addEventListener('message', e => { if (e.data === 'back' && setPage) setGo(''); });
+
+// =====================================================================
+// СВОЯ РАСКЛАДКА: тап по клавише, потом по другой — меняются местами; «+» — добавить свою
+// =====================================================================
+const ly = { lang: null, sel: null, add: null };
+const LY_ADD = ['ъ', 'ё', 'ї', '-', '_', '@', '#', '!', '?', ':)', '₽', '€', '$', '%', '&', '😂', '❤️', '👍', '🔥', '🥺', '✨'];
+function renderLay() {
+  const box = $('layEd'); if (!box) return;
+  const ml = myLangs(); if (!ly.lang || !ml.includes(ly.lang)) ly.lang = ml.includes(lang) ? lang : ml[0];
+  const rows = layRows(ly.lang), base = LAYOUTS[ly.lang], mine = !!(cfg.lay && cfg.lay[ly.lang]);
+  const inBase = (c, r) => base[r] && [...base[r]].includes(c);
+  let h = ml.length > 1 ? `<div class="lyl">${ml.map(l => `<div data-lyl="${l}" class="${l === ly.lang ? 'on' : ''}">${esc(LANGI[l].name)}</div>`).join('')}</div>` : '';
+  h += '<div class="lyk">' + rows.map((r, ri) => `<div class="lyr">${r.map((c, ci) =>
+    `<div class="lyc ${ly.sel && ly.sel[0] === ri && ly.sel[1] === ci ? 'sel' : ''} ${inBase(c, ri) ? '' : 'mine'}" data-lyc="${ri},${ci}">${esc(c)}</div>`).join('')}${r.length < 14 ? `<div class="lya" data-lya="${ri}">+</div>` : ''}</div>`).join('') + '</div>';
+  if (ly.add !== null) {
+    h += `<div class="lyh">Что добавить в ${ly.add + 1}-й ряд?</div><div class="lyadd">${LY_ADD.map(c => `<div class="ch2" data-lyput="${esc(c)}">${esc(c)}</div>`).join('')}`
+      + (MODE === 'settings' ? `<input id="lyIn" maxlength="6" placeholder="своё: буква, слово, смайл"><div class="ch2" data-lyput="__in">Добавить</div>` : '')
+      + `<div class="ch2" data-lyx>Отмена</div></div>`;
+  } else if (ly.sel) {
+    const c = rows[ly.sel[0]][ly.sel[1]];
+    h += `<div class="lyh">Теперь нажми другую клавишу — «${esc(c)}» поменяется с ней местами</div><div class="lyact"><div class="dng" data-lydel>Удалить «${esc(c)}»</div><div data-lyx>Отмена</div></div>`;
+  } else h += `<div class="lyh">Нажми клавишу, потом другую — поменяются местами.<br>«+» — добавить свою клавишу в ряд</div>`;
+  h += `<div class="lyact">${mine ? '<div data-lyreset>Сбросить</div>' : ''}<div data-lycopy>Скопировать код</div><div data-lypaste>Вставить код</div></div>`;
+  box.innerHTML = h;
+}
+function laySave(rows) {
+  cfg.lay = Object.assign({}, cfg.lay || {});
+  const def = LAYOUTS[ly.lang].map(r => [...r]);
+  if (JSON.stringify(rows) === JSON.stringify(def)) delete cfg.lay[ly.lang]; else cfg.lay[ly.lang] = rows;
+  saveCfg(); lastSig = ''; if (!MODE) render();
+}
+setPanel.addEventListener('click', e => {
+  const t = e.target.closest('[data-lyl],[data-lyc],[data-lya],[data-lyput],[data-lyx],[data-lydel],[data-lyreset],[data-lycopy],[data-lypaste]');
+  if (!t || !$('layEd').contains(t)) return;
+  e.stopImmediatePropagation(); A.haptic();
+  const rows = layRows(ly.lang).map(r => [...r]), d = t.dataset;
+  if ('lyl' in d) { ly.lang = d.lyl; ly.sel = ly.add = null; }
+  else if ('lyc' in d) {
+    const [r, c] = d.lyc.split(',').map(Number);
+    if (!ly.sel) ly.sel = [r, c];
+    else if (ly.sel[0] === r && ly.sel[1] === c) ly.sel = null;
+    else { const [r0, c0] = ly.sel; [rows[r0][c0], rows[r][c]] = [rows[r][c], rows[r0][c0]]; ly.sel = null; laySave(rows); }
+    ly.add = null;
+  }
+  else if ('lya' in d) { ly.add = +d.lya; ly.sel = null; }
+  else if ('lyput' in d) {
+    const c = d.lyput === '__in' ? ($('lyIn') ? $('lyIn').value.trim() : '') : d.lyput;
+    if (c && ly.add !== null && rows[ly.add].length < 14) { rows[ly.add].push(c); laySave(rows); toast(`Добавлено «${c}»`); }
+    if (c) ly.add = null;
+  }
+  else if ('lyx' in d) ly.sel = ly.add = null;
+  else if ('lydel' in d && ly.sel) { const [r, c] = ly.sel; if (rows.flat().length > 10) { rows[r].splice(c, 1); laySave(rows); } ly.sel = null; }
+  else if ('lyreset' in d) { cfg.lay = Object.assign({}, cfg.lay); delete cfg.lay[ly.lang]; saveCfg(); lastSig = ''; if (!MODE) render(); toast('Раскладка как в оригинале'); }
+  else if ('lycopy' in d) {
+    const code = 'PRIMMKEYS:' + btoa(unescape(encodeURIComponent(JSON.stringify({ l: ly.lang, r: rows }))));
+    if (A.copyText) A.copyText(code); toast('Код раскладки скопирован');
+  }
+  else if ('lypaste' in d) {
+    let t2 = ''; if (A.readClip) t2 = A.readClip(); else { try { t2 = JSON.parse(A.getClips())[0] || ''; } catch (e2) {} }
+    const m = String(t2).match(/PRIMMKEYS:([A-Za-z0-9+/=]+)/);
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      if (!LANGI[o.l] || !Array.isArray(o.r) || o.r.length !== 3 || !o.r.every(r => Array.isArray(r) && r.length <= 14 && r.every(x => typeof x === 'string' && x.length && x.length <= 8))) throw 0;
+      if (!myLangs().includes(o.l)) cfg.langs = [...myLangs(), o.l];
+      ly.lang = o.l; laySave(o.r); toast('Раскладка применена ✨');
+    } catch (e3) { toast('В буфере нет кода раскладки'); }
+  }
+  renderLay();
+}, true);
+setPanel.addEventListener('keydown', e => { if (e.target.id === 'lyIn' && e.key === 'Enter') { const b = setPanel.querySelector('[data-lyput="__in"]'); if (b) b.click(); } });
+
+// =====================================================================
+// ГАЛЕРЕЯ ТЕМ: themes.json в репозитории GitHub — новые темы появляются без обновления приложения
+// =====================================================================
+const GAL_URL = 'https://raw.githubusercontent.com/NFT-BOBRS/PRIMM/main/themes.json';
+let GAL = null, galLoading = false, galRemote = false;
+function galUse(d) {
+  if (!d || !Array.isArray(d.themes)) return;
+  const all = (GAL || []).concat(d.themes.filter(x => x && typeof x.code === 'string' && typeof x.name === 'string'));
+  const seen = new Set(); GAL = all.filter(x => !seen.has(x.code) && seen.add(x.code)).slice(0, 80);
+  renderGal();
+}
+function galLoad() {
+  if (galLoading) return;
+  galLoading = true;
+  try { galUse(window.THEMES_LOCAL); } catch (e) {}
+  Promise.resolve().then(() => {
+      if (!navigator.onLine) { galLoading = false; if (!GAL) { GAL = []; renderGal(); } return; }
+      fetch(GAL_URL, { cache: 'no-cache' }).then(r => r.json()).then(d => { galRemote = true; galUse(d); }).catch(() => {})
+        .finally(() => { galLoading = false; if (!GAL) { GAL = []; renderGal(); } });
+    });
+}
+function galPal(code) {
+  const m = code.match(/PRIMM-([a-z0-9]+)-([a-z]+)-([a-z]+)-[a-z]+-\d+-[a-z]+-\d+-[sd0]+(?:-L([a-z]+))?/i); if (!m) return null;
+  const [, st, col, mode, live] = m, p = PRESETS.find(x => x.id === col) || { h: 265 }, h = p.h ?? 265, sat = p.s ?? 1;
+  const dark = mode === 'dark' || (mode === 'auto' && isDark());
+  const LIVEBG = { sakura: 'linear-gradient(135deg,#ffd6e7,#f3c4ff)', galaxy: 'linear-gradient(135deg,#1a0b3a,#3b1670 60%,#0b1a4a)', aurora: 'linear-gradient(160deg,#041a24,#0b4a48 60%,#2a1a5a)', obsidian: 'linear-gradient(135deg,#0c0812,#2a1440 70%,#120a1c)' };
+  const bg = live && LIVEBG[live] ? LIVEBG[live] : st === 'clear' ? 'repeating-conic-gradient(#d8d8d8 0 25%,#f4f4f4 0 50%) 0 0/12px 12px' : `hsl(${h},${28 * sat}%,${dark ? 11 : 93}%)`;
+  const ld = live === 'sakura' ? false : live ? true : dark;
+  const key = st === 'glass' || st === 'clear' ? (ld ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.6)') : st === 'matte' ? (ld ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.72)') : `hsl(${h},${30 * sat}%,${ld ? 20 : 99}%)`;
+  const acc = `hsl(${h},${65 * sat}%,${ld ? 72 : 48}%)`;
+  return { bg, key, acc };
+}
+function renderGal() {
+  const box = $('galBox'); if (!box) return;
+  if (!GAL) { box.innerHTML = '<div class="galh">Загружаю темы…</div>'; galLoad(); return; }
+  const cur = themeCode();
+  box.innerHTML = (GAL.length ? '<div class="gal">' + GAL.map((t, i) => {
+    const p = galPal(t.code); if (!p) return '';
+    const row = n => '<i>' + Array.from({ length: n }, () => `<b style="background:${p.key}"></b>`).join('') + '</i>';
+    return `<div class="gt ${t.code === cur ? 'on' : ''}" data-gal="${i}"><div class="gpv" style="background:${p.bg}">${row(7)}${row(7)}<i><b style="background:${p.key}"></b><b class="sp" style="background:${p.key}"></b><b style="background:${p.acc}"></b></i></div>`
+      + `<span>${esc(t.name)}</span><small>${t.by ? 'от ' + esc(String(t.by)) : ''}</small></div>`;
+  }).join('') + '</div>' : '<div class="galh">Темы не загрузились — проверь интернет</div>')
+    + '<div class="tgr btn" data-act="suggestTheme">Предложить свою тему в галерею</div>';
+}
+setPanel.addEventListener('click', e => {
+  const g = e.target.closest('[data-gal]'); if (!g) return;
+  e.stopImmediatePropagation(); A.haptic();
+  const t = GAL && GAL[+g.dataset.gal]; if (!t) return;
+  if (applyThemeCode(t.code)) { toast(`Тема «${t.name}» ✨`); renderGal(); }
+}, true);
 
 // ---------- своё фото на фоне ----------
 let hasBg = false, bgVer = -1;
@@ -4158,6 +4524,8 @@ if (MODE === 'settings') {
     fx: '<path d="M5 19L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M10 4.5l.6 1.4M19.5 14l-1.4-.6"/><path d="M15 9l1.5 1.5"/>',
     perf: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
     stats: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
+    lay: '<rect x="3" y="5" width="8" height="6" rx="2"/><rect x="13" y="5" width="8" height="6" rx="2"/><rect x="3" y="13" width="18" height="6" rx="2"/>',
+    gal: '<rect x="3" y="3" width="8" height="8" rx="3"/><rect x="13" y="3" width="8" height="8" rx="4"/><rect x="3" y="13" width="8" height="8" rx="4"/><rect x="13" y="13" width="8" height="8" rx="3"/>',
     langs: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
     priv: '<path d="M3 11c3-1 6-1 9 0s6 1 9 0"/><circle cx="7.5" cy="14.5" r="3"/><circle cx="16.5" cy="14.5" r="3"/><path d="M10.5 14.5h3"/>',
     phr: '<path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6l-4 4v-4H7a3 3 0 0 1-3-3z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>',

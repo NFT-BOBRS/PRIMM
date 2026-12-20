@@ -174,6 +174,11 @@ class MainActivity : Activity() {
             getSystemService(android.content.ClipboardManager::class.java).primaryClip
                 ?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString() ?: ""
         } catch (e: Exception) { "" }
+        // ссылка на GitHub (предложить тему в галерею)
+        @JavascriptInterface fun openUrl(u: String) {
+            if (!u.startsWith("https://github.com/NFT-BOBRS/")) return
+            try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
+        }
         @JavascriptInterface fun share(t: String) {
             runOnUiThread {
                 startActivity(Intent.createChooser(

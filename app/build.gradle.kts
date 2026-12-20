@@ -29,10 +29,21 @@ android {
     packaging { jniLibs { useLegacyPackaging = true } }
     signingConfigs {
         getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+            // свой секретный ключ (секреты KEYSTORE_B64 и KEYSTORE_PASS в GitHub) — подделать обновление нельзя.
+            // Пока секретов нет — старый общий ключ из репозитория.
+            val ks = System.getenv("PRIMM_KEYSTORE")
+            if (ks != null && file(ks).exists()) {
+                storeFile = file(ks)
+                storeType = "pkcs12"
+                storePassword = System.getenv("PRIMM_KS_PASS")
+                keyAlias = "primm"
+                keyPassword = System.getenv("PRIMM_KS_PASS")
+            } else {
+                storeFile = file("debug.keystore")
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
         }
     }
     compileOptions {

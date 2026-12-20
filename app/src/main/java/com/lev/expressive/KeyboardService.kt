@@ -6,6 +6,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.content.ClipData
+import android.content.ClipDescription
+import android.net.Uri
+import android.util.Base64
+import android.view.inputmethod.ExtractedTextRequest
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputContentInfo
+import java.io.File
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -541,6 +549,7 @@ class KeyboardService : InputMethodService() {
         if (clip.itemCount == 0) return
         // пароли и прочее "секретное" не сохраняем
         if (clip.description?.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true) return
+        if (clip.getItemAt(0).uri != null && clip.getItemAt(0).text == null) return   // картинки (стикеры) в историю не кладём
         val text = clip.getItemAt(0).coerceToText(this)?.toString() ?: return
         if (text.isBlank() || text == lastSeen) return
         lastSeen = text
@@ -630,6 +639,11 @@ class KeyboardService : InputMethodService() {
             }
         }
 
+        // ссылка на GitHub (предложить тему в галерею)
+        @JavascriptInterface fun openUrl(u: String) {
+            if (!u.startsWith("https://github.com/NFT-BOBRS/")) return
+            try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
+        }
         // голосовой ввод
         @JavascriptInterface fun voice(on: Boolean, lang: String) { main.post { if (on) voiceStart(lang) else voiceStop() } }
         @JavascriptInterface fun micOk(): Boolean = this@KeyboardService.micOk()
@@ -757,6 +771,77 @@ class KeyboardService : InputMethodService() {
                 repeat(minOf(Math.abs(dx), 40)) { sendDownUpKeyEvents(h) }
                 repeat(minOf(Math.abs(dy), 10)) { sendDownUpKeyEvents(v) }
             }
+        }
+
+        // ---- панель редактирования: стрелки (с выделением), выделить всё, копировать, вставить, вырезать, начало/конец ----
+        @JavascriptInterface
+        fun moveSel(dx: Int, dy: Int, select: Boolean) {
+            main.post {
+                val ic = currentInputConnection ?: return@post
+                val meta = if (select) KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON else 0
+                fun key(code: Int) {
+                    val t = android.os.SystemClock.uptimeMillis()
+                    ic.sendKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0, meta))
+                    ic.sendKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_UP, code, 0, meta))
+                }
+                val h = if (dx > 0) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
+                val v = if (dy > 0) KeyEvent.KEYCODE_DPAD_DOWN else KeyEvent.KEYCODE_DPAD_UP
+                repeat(minOf(Math.abs(dx), 40)) { key(h) }
+                repeat(minOf(Math.abs(dy), 10)) { key(v) }
+                updateWord(); updateCaps()
+            }
+        }
+
+        @JavascriptInterface
+        fun edit(a: String, select: Boolean) {
+            main.post {
+                val ic = currentInputConnection ?: return@post
+                when (a) {
+                    "all" -> ic.performContextMenuAction(android.R.id.selectAll)
+                    "copy" -> ic.performContextMenuAction(android.R.id.copy)
+                    "cut" -> ic.performContextMenuAction(android.R.id.cut)
+                    "paste" -> ic.performContextMenuAction(android.R.id.paste)
+                    "home", "end" -> {
+                        val et = ic.getExtractedText(ExtractedTextRequest(), 0)
+                        if (et?.text != null) {
+                            val len = et.text.length + et.startOffset
+                            val s0 = et.selectionStart + et.startOffset; val e0 = et.selectionEnd + et.startOffset
+                            if (a == "home") { if (select) ic.setSelection(0, maxOf(s0, e0)) else ic.setSelection(0, 0) }
+                            else { if (select) ic.setSelection(minOf(s0, e0), len) else ic.setSelection(len, len) }
+                        } else {
+                            val code = if (a == "home") KeyEvent.KEYCODE_MOVE_HOME else KeyEvent.KEYCODE_MOVE_END
+                            val t = android.os.SystemClock.uptimeMillis()
+                            ic.sendKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0, KeyEvent.META_CTRL_ON))
+                            ic.sendKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_UP, code, 0, KeyEvent.META_CTRL_ON))
+                        }
+                    }
+                }
+                updateWord(); updateCaps()
+            }
+        }
+
+        // ---- эмодзи-микс: отправить картинку-стикер в чат (если приложение умеет), иначе — в буфер ----
+        @JavascriptInterface
+        fun sendSticker(b64: String): String {
+            return try {
+                val bytes = Base64.decode(b64, Base64.DEFAULT)
+                val dir = File(cacheDir, "stickers").apply { mkdirs() }
+                dir.listFiles()?.sortedBy { it.lastModified() }?.dropLast(12)?.forEach { it.delete() }
+                val f = File(dir, "mix_${System.currentTimeMillis()}.png")
+                f.writeBytes(bytes)
+                val uri = Uri.parse("content://$packageName.stickers/${f.name}")
+                val types = currentInputEditorInfo?.contentMimeTypes ?: emptyArray()
+                if (types.any { ClipDescription.compareMimeTypes("image/png", it) }) {
+                    main.post {
+                        val info = InputContentInfo(uri, ClipDescription("PRIMM", arrayOf("image/png")), null)
+                        currentInputConnection?.commitContent(info, InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)
+                    }
+                    "ok"
+                } else {
+                    clipboard.setPrimaryClip(ClipData.newUri(contentResolver, "Стикер PRIMM", uri))
+                    "clip"
+                }
+            } catch (e: Exception) { "no" }
         }
 
         // ---- Т9: заменить слово перед курсором ----

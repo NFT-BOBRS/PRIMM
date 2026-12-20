@@ -22,6 +22,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
+      # свой ключ подписи из секретов (если добавлены) — иначе сборка подписывается старым ключом
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/primm.jks"
+            echo "PRIMM_KEYSTORE=$RUNNER_TEMP/primm.jks" >> "$GITHUB_ENV"
+            echo "::add-mask::$KEYSTORE_PASS"
+            echo "PRIMM_KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+            echo "подписываю своим ключом"
+          else echo "секретов ключа нет — старый ключ"; fi
       - run: gradle assembleDebug
       - run: |
           ls app/build/outputs/apk/debug/
