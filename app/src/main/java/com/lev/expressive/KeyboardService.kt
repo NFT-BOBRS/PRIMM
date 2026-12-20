@@ -37,7 +37,6 @@ import android.text.TextUtils
 import android.os.HandlerThread
 import android.view.ViewGroup
 import android.webkit.RenderProcessGoneDetail
-import android.util.Base64
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.View
@@ -55,7 +54,6 @@ import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.Translator
 import com.google.mlkit.nl.translate.TranslatorOptions
-import java.io.File
 
 class KeyboardService : InputMethodService() {
 
@@ -830,7 +828,7 @@ class KeyboardService : InputMethodService() {
                 val f = File(dir, "mix_${System.currentTimeMillis()}.png")
                 f.writeBytes(bytes)
                 val uri = Uri.parse("content://$packageName.stickers/${f.name}")
-                val types = currentInputEditorInfo?.contentMimeTypes ?: emptyArray()
+                val types: Array<String> = currentInputEditorInfo?.contentMimeTypes ?: emptyArray<String>()
                 if (types.any { ClipDescription.compareMimeTypes("image/png", it) }) {
                     main.post {
                         val info = InputContentInfo(uri, ClipDescription("PRIMM", arrayOf("image/png")), null)

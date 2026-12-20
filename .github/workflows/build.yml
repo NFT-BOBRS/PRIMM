@@ -35,7 +35,10 @@ jobs:
             echo "PRIMM_KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
             echo "подписываю своим ключом"
           else echo "секретов ключа нет — старый ключ"; fi
-      - run: gradle assembleDebug
+      - name: Build
+        run: |
+          set -o pipefail
+          gradle assembleDebug 2>&1 | tee build.log || { grep -E "^e: |error:|FAILURE|What went wrong" -A3 build.log | head -40 | sed 's/^/::error::/'; exit 1; }
       - run: |
           ls app/build/outputs/apk/debug/
           mv app/build/outputs/apk/debug/app-universal-debug.apk PRIMM.apk
