@@ -2,6 +2,51 @@
  "_": "Галерея тем PRIMM. Чтобы добавить тему: name — название, by — автор, code — код темы из настроек.",
  "themes": [
   {
+   "name": "Конфетти",
+   "by": "PRIMM",
+   "code": "PRIMM-candy-pink-light-system-0-soft-60-0"
+  },
+  {
+   "name": "Мармелад ночью",
+   "by": "PRIMM",
+   "code": "PRIMM-candy-orange-dark-comfortaa-0-bubble-55-0"
+  },
+  {
+   "name": "Тропики",
+   "by": "PRIMM",
+   "code": "PRIMM-candy-green-light-nunito-0-drop-55-0"
+  },
+  {
+   "name": "8 бит",
+   "by": "PRIMM",
+   "code": "PRIMM-pixel-violet-light-system-0-mech-65-0"
+  },
+  {
+   "name": "Ночная аркада",
+   "by": "PRIMM",
+   "code": "PRIMM-pixel-pink-dark-system-0-mech-65-d"
+  },
+  {
+   "name": "Картридж",
+   "by": "PRIMM",
+   "code": "PRIMM-pixel-green-light-system-0-mech-65-0"
+  },
+  {
+   "name": "Пиксельный космос",
+   "by": "PRIMM",
+   "code": "PRIMM-pixel-blue-dark-system-0-mech-65-0-Lgalaxy"
+  },
+  {
+   "name": "Жидкое стекло",
+   "by": "PRIMM",
+   "code": "PRIMM-glass-blue-light-system-0-soft-55-0"
+  },
+  {
+   "name": "Жидкое стекло ночью",
+   "by": "PRIMM",
+   "code": "PRIMM-glass-violet-dark-system-0-soft-55-0"
+  },
+  {
    "name": "Сакура",
    "by": "PRIMM",
    "code": "PRIMM-glass-pink-light-nunito-40-soft-60-0-Lsakura"

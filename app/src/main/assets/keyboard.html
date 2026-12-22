@@ -16,6 +16,11 @@
 @font-face{font-family:"JetBrains Mono";font-weight:500;font-display:block;src:url(fonts/jetbrains-mono-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:"Caveat";font-weight:500;font-display:block;src:url(fonts/caveat-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Caveat";font-weight:500;font-display:block;src:url(fonts/caveat-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Press Start 2P";font-weight:400 700;font-display:block;src:url(fonts/press-start-2p-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Press Start 2P";font-weight:400 700;font-display:block;src:url(fonts/press-start-2p-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Handjet";size-adjust:122%;font-weight:400 700;font-display:block;src:url(fonts/handjet-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Handjet";size-adjust:122%;font-weight:400 700;font-display:block;src:url(fonts/handjet-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Press Start 2P";font-weight:400 700;font-display:block;src:url(fonts/press-start-2p-cyrillic-ext-400-normal.woff2) format("woff2");unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F}
 :root{
   --font:"Google Sans Flex","Google Sans",Roboto,system-ui,sans-serif;
   --bg:#F3EDF7; --key:#FFFBFE; --keyText:#1D1B20; --fn:#E8DEF8; --fnText:#1D192B;
@@ -445,6 +450,71 @@ body.mini #pv{height:46px;font-size:24px}
 .st-matte :where(.k,.ib,.chip,.card,.seg div,.fc,#emoBar,.tb,.bgb,.stc,.tgr,.trbox,.trl div,.trsrc,.trx,#popm,#pv){
   box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 30%,transparent)}
 .st-glass #popm,.st-matte #popm{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 6px 18px rgba(0,0,0,.22)}
+
+/* =====================================================================
+   LIQUID GLASS 2.0 — настоящая линза. Фон под каждой клавишей один раз преломляется в JS
+   (края гнут картинку, цветная кайма, блик по контуру) и лежит в --lens. При печати ничего не считается.
+   ===================================================================== */
+body.lens .fz.lz{--tl:linear-gradient(transparent,transparent);
+  background:var(--tl),var(--lens) var(--bx,0) var(--by,0)/var(--fw,100%) var(--fh,100%) no-repeat;
+  box-shadow:0 2px 6px rgba(0,0,0,.13)}
+body.lens.dark .fz.lz{box-shadow:0 2px 7px rgba(0,0,0,.34)}
+body.lens .k,body.lens .k.down{border-radius:16px}
+body.lens .k.enter,body.lens .k.enter.down{border-radius:22px}
+body.lens .k.space,body.lens .k.space.down{border-radius:26px}
+body.lens .k.shift.on{border-radius:16px}
+body.lens .ib,body.lens .ib.on{border-radius:50%}
+body.lens .fz.lz:where(.enter,.shift.on,.ib.on,.k.pop){--tl:linear-gradient(165deg,color-mix(in srgb,var(--accent) 62%,transparent),color-mix(in srgb,var(--accent) 86%,transparent))}
+body.lens .fz.lz:is(.enter,.shift.on,.ib.on,.k.pop){box-shadow:inset 1px 1.2px .5px rgba(255,255,255,.55),inset -1px -1px .5px rgba(255,255,255,.28),0 2px 6px rgba(0,0,0,.16)}
+body.lens .k.down{--tl:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2))!important}
+body.lens .k{font-weight:550}
+/* свет из-под пальца: загорается в точке касания и растекается на соседние клавиши */
+#glow{display:none;position:fixed;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;pointer-events:none;z-index:7;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,.28) 35%,transparent 68%);mix-blend-mode:soft-light}
+body.lens #glow{display:block}
+.stc .g{background:linear-gradient(125deg,#ff8fb1,#8f7bff 45%,#4fd0ff 75%,#ffe08a)}
+
+/* =====================================================================
+   ПЁСТРЫЙ — матовый, но у каждой клавиши свой цвет
+   ===================================================================== */
+.st-candy{--cs:72%;--cl:84%;--cfs:62%;--cfl:74%}
+.st-candy.dark{--cs:36%;--cl:31%;--cfs:44%;--cfl:23%}
+.st-candy .row{--r:0}.st-candy .row:nth-child(2){--r:1}.st-candy .row:nth-child(3){--r:2}.st-candy .row:nth-child(4){--r:3}.st-candy .row:nth-child(5){--r:4}
+.st-candy :is(.k,.ib,.card,.gt,.shi>i,.mt .mi){--hh:calc(var(--h0,265) + var(--r,0)*34 + var(--c,0)*27)}
+.st-candy :is(.row>.k,.card,#top>.ib):nth-child(1){--c:0}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(2){--c:1}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(3){--c:2}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(4){--c:3}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(5){--c:4}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(6){--c:5}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(7){--c:6}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(8){--c:7}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(9){--c:8}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(10){--c:9}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(11){--c:10}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(12){--c:11}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(13){--c:12}.st-candy :is(.row>.k,.card,#top>.ib):nth-child(14){--c:13}
+.st-candy .k{background:hsl(var(--hh) var(--cs) var(--cl));border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.st-candy.dark .k{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.st-candy .k.fn,.st-candy .ib{background:hsl(var(--hh) var(--cfs) var(--cfl));color:var(--keyText)}
+.st-candy .card{background:hsl(var(--hh) var(--cs) var(--cl))}
+.st-candy .k:is(.enter,.shift.on,.pop),.st-candy .ib.on{background:var(--accent);color:var(--onAccent)}
+.st-candy .k.down{background:hsl(var(--hh) 85% 66%);border-radius:24px}
+.st-candy.dark .k.down{background:hsl(var(--hh) 60% 48%)}
+.st-candy .k.enter.down{background:var(--accent)}
+.stc .p{background:conic-gradient(hsl(330 75% 78%) 25%,hsl(45 85% 74%) 0 50%,hsl(150 55% 70%) 0 75%,hsl(215 80% 77%) 0)}
+
+/* =====================================================================
+   ПИКСЕЛЬНЫЙ — 8 бит: квадратные кнопки с фаской, ступенчатые углы, пиксельный шрифт
+   ===================================================================== */
+.st-pixel{--px:3px;--np:polygon(0 var(--px),var(--px) var(--px),var(--px) 0,calc(100% - var(--px)) 0,calc(100% - var(--px)) var(--px),100% var(--px),100% calc(100% - var(--px)),calc(100% - var(--px)) calc(100% - var(--px)),calc(100% - var(--px)) 100%,var(--px) 100%,var(--px) calc(100% - var(--px)),0 calc(100% - var(--px)))}
+.st-pixel :is(#top,#keys,#sugg,#setPanel,#clipPanel,#menuPanel,#editPanel,#mixPanel,#voicePanel,#pv,#popm,.trbox) *,.st-pixel #pv,.st-pixel #popm{border-radius:0!important}
+.st-pixel #bg{image-rendering:pixelated}
+.st-pixel :is(.k,.ib,.sb,.chip,.mi,.ea,.ebx,.shi>i,.stc){clip-path:var(--np)}
+.st-pixel :is(.k,.ib,.sb,.ea,.ebx,.mi){
+  box-shadow:inset 3px 3px 0 color-mix(in srgb,#fff 45%,transparent),inset -3px -4px 0 color-mix(in srgb,#000 24%,transparent)!important}
+.st-pixel.dark :is(.k,.ib,.sb,.ea,.ebx,.mi){
+  box-shadow:inset 3px 3px 0 color-mix(in srgb,#fff 18%,transparent),inset -3px -4px 0 color-mix(in srgb,#000 45%,transparent)!important}
+.st-pixel .k{font-family:var(--kfont,var(--font));font-size:17px;padding-bottom:2px;transition:none}
+.st-pixel .k.space{font-family:var(--font);font-size:15px}
+.st-pixel .k.fn{font-family:var(--font)}
+.st-pixel .k.down{transform:translateY(3px);
+  box-shadow:inset 3px 4px 0 color-mix(in srgb,#000 28%,transparent),inset -3px -3px 0 color-mix(in srgb,#fff 25%,transparent)!important}
+.st-pixel :is(.ib,.sb,.ea,.ebx,.mi):active{transform:translateY(2px)}
+.st-pixel :is(.ib,.sb){transition:none}
+.st-pixel .sb{background:var(--fn)}.st-pixel .sb.on{background:var(--accent)}
+.st-pixel .sb .cookie{display:none}
+.st-pixel :is(#top,#keys) svg{shape-rendering:crispEdges;stroke-linecap:square;stroke-linejoin:miter}
+.st-pixel #pv{font-family:var(--kfont,var(--font));font-size:24px;clip-path:var(--np)}
+.stc .x8{border-radius:0;background:conic-gradient(var(--accent) 25%,var(--fn) 0 50%,var(--accent) 0 75%,var(--press) 0) 0 0/12px 13px;image-rendering:pixelated}
 
 /* ================= снег ================= */
 #snow{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
@@ -1001,6 +1071,7 @@ body.pagemode #sheen{display:none!important}
 <div id="bg"></div>
 <div id="live"></div>
 <div id="sheen"></div>
+<div id="glow"></div>
 <div id="pv"></div>
 
 <div id="top">
@@ -3750,6 +3821,8 @@ const STYLES = [
   { id: 'matte', name: 'Матовый', cls: 't' },
   { id: 'glass', name: 'Liquid Glass', cls: 'g' },
   { id: 'clear', name: 'Прозрачная', cls: 'c' },
+  { id: 'candy', name: 'Пёстрый', cls: 'p' },
+  { id: 'pixel', name: 'Пиксельный', cls: 'x8' },
 ];
 const MODES = [['auto', 'Авто'], ['light', 'Светлая'], ['dark', 'Тёмная']];
 const FONTS = [
@@ -3759,6 +3832,7 @@ const FONTS = [
   { id: 'unbounded', name: 'Unbounded', css: 'Unbounded,sans-serif' },
   { id: 'mono', name: 'Mono', css: '"JetBrains Mono",monospace' },
   { id: 'caveat', name: 'Caveat', css: 'Caveat,cursive' },
+  { id: 'pixel', name: '8-бит', css: '"Handjet",monospace' },
 ];
 
 let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
@@ -3841,7 +3915,10 @@ function applyTheme() {
   const t = LV ? themeFor(LV.color, LV.dark) : themeFor(cfg.color, isDark());
   const root = document.documentElement.style;
   for (const k in t) root.setProperty('--' + k, t[k]);
-  root.setProperty('--font', (FONTS.find(f => f.id === cfg.font) || FONTS[0]).css);
+  const pxF = cfg.style === 'pixel' && cfg.font === 'system' ? 'pixel' : cfg.font;      // пиксельный стиль сам берёт пиксельный шрифт
+  root.setProperty('--font', (FONTS.find(f => f.id === pxF) || FONTS[0]).css);
+  if (pxF === 'pixel') root.setProperty('--kfont', '"Press Start 2P","Handjet",monospace'); else root.removeProperty('--kfont');
+  const cp = PRESETS.find(p => p.id === (LV ? LV.color : cfg.color)); root.setProperty('--h0', cp && cp.h !== undefined ? cp.h : 265);
   document.body.classList.toggle('uj', cfg.font === 'unbounded');
   document.body.classList.toggle('dark', LV ? LV.dark : isDark());
   document.body.classList.toggle('lite', !!cfg.lite);
@@ -4311,11 +4388,11 @@ function galPal(code) {
   const [, st, col, mode, live] = m, p = PRESETS.find(x => x.id === col) || { h: 265 }, h = p.h ?? 265, sat = p.s ?? 1;
   const dark = mode === 'dark' || (mode === 'auto' && isDark());
   const LIVEBG = { sakura: 'linear-gradient(135deg,#ffd6e7,#f3c4ff)', galaxy: 'linear-gradient(135deg,#1a0b3a,#3b1670 60%,#0b1a4a)', aurora: 'linear-gradient(160deg,#041a24,#0b4a48 60%,#2a1a5a)', obsidian: 'linear-gradient(135deg,#0c0812,#2a1440 70%,#120a1c)' };
-  const bg = live && LIVEBG[live] ? LIVEBG[live] : st === 'clear' ? 'repeating-conic-gradient(#d8d8d8 0 25%,#f4f4f4 0 50%) 0 0/12px 12px' : `hsl(${h},${28 * sat}%,${dark ? 11 : 93}%)`;
+  const bg = live && LIVEBG[live] ? LIVEBG[live] : st === 'candy' ? (dark ? '#17151c' : '#faf6fb') : st === 'clear' ? 'repeating-conic-gradient(#d8d8d8 0 25%,#f4f4f4 0 50%) 0 0/12px 12px' : `hsl(${h},${28 * sat}%,${dark ? 11 : 93}%)`;
   const ld = live === 'sakura' ? false : live ? true : dark;
   const key = st === 'glass' || st === 'clear' ? (ld ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.6)') : st === 'matte' ? (ld ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.72)') : `hsl(${h},${30 * sat}%,${ld ? 20 : 99}%)`;
   const acc = `hsl(${h},${65 * sat}%,${ld ? 72 : 48}%)`;
-  return { bg, key, acc };
+  return { bg, key, acc, st, h, ld };
 }
 function renderGal() {
   const box = $('galBox'); if (!box) return;
@@ -4323,7 +4400,8 @@ function renderGal() {
   const cur = themeCode();
   box.innerHTML = (GAL.length ? '<div class="gal">' + GAL.map((t, i) => {
     const p = galPal(t.code); if (!p) return '';
-    const row = n => '<i>' + Array.from({ length: n }, () => `<b style="background:${p.key}"></b>`).join('') + '</i>';
+    let rw = 0;
+    const row = n => { rw++; return '<i>' + Array.from({ length: n }, (_, c) => `<b style="background:${p.st === 'candy' ? `hsl(${p.h + rw * 34 + c * 27} ${p.ld ? '40% 36%' : '75% 80%'})` : p.key}${p.st === 'pixel' ? ';border-radius:0;box-shadow:inset -2px -2px 0 rgba(0,0,0,.22)' : ''}"></b>`).join('') + '</i>'; };
     return `<div class="gt ${t.code === cur ? 'on' : ''}" data-gal="${i}"><div class="gpv" style="background:${p.bg}">${row(7)}${row(7)}<i><b style="background:${p.key}"></b><b class="sp" style="background:${p.key}"></b><b style="background:${p.acc}"></b></i></div>`
       + `<span>${esc(t.name)}</span><small>${t.by ? 'от ' + esc(String(t.by)) : ''}</small></div>`;
   }).join('') + '</div>' : '<div class="galh">Темы не загрузились — проверь интернет</div>')
@@ -4370,6 +4448,7 @@ function paintBase(ctx, W, H, overlay) {
     const k = Math.max(W / frostImg.width, H / frostImg.height), w = frostImg.width * k, h = frostImg.height * k;
     ctx.drawImage(frostImg, (W - w) / 2, (H - h) / 2, w, h);
     if (overlay) { ctx.globalAlpha = overlay; ctx.fillStyle = cssVar('--bg'); ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  } else if (cfg.style === 'glass') { glassWall(ctx, W, H);
   } else {          // мягкие цветные пятна (раньше они "плавали" и грузили телефон — теперь стоят)
     ctx.save(); ctx.filter = 'blur(34px)'; ctx.globalAlpha = .85;
     for (const [x, y, rx, ry, c] of [[.12, .15, 140, 110, '--accent'], [.85, .45, 130, 120, '--press'], [.45, .95, 120, 100, '--fn']]) {
@@ -4392,11 +4471,12 @@ function makeFrost(force) {
   const root = document.documentElement.style, bg = $('bg');
   const W = Math.max(1, innerWidth), H = Math.max(1, innerHeight);
   const ub = (cfg.blur || 0) * 0.4;     // 0..100% → 0..40px
-  const sig = [cfg.style, cfg.color, isDark(), bgUrl.length, !!frostImg, W, H, cssVar('--bg'), cssVar('--accent'), ub].join('|');
+  const sig = [cfg.style, cfg.color, isDark(), bgUrl.length, !!frostImg, W, H, cssVar('--bg'), cssVar('--accent'), ub, !!cfg.lite].join('|');
   if (!force && sig === frostSig) { frostPos(); return; }
-  frostSig = sig;
+  frostSig = sig; lensReset();
   if (!on) {
-    root.removeProperty('--frost');
+    root.removeProperty('--frost'); root.removeProperty('--lens'); document.body.classList.remove('lens');
+    if (cfg.style === 'pixel') { bg.style.backgroundImage = `url("${pixelScene(W, H).toDataURL()}")`; return; }
     if (bgUrl && frostImg && ub) {        // фото с размытием: размываем один раз в картинку
       const a = document.createElement('canvas'); a.width = W; a.height = H;
       paintBase(a.getContext('2d'), W, H, 0);
@@ -4447,6 +4527,7 @@ function frostPos() {
     el.classList.add('fz');
     el.style.setProperty('--bx', -x + 'px'); el.style.setProperty('--by', -y + 'px');
   });
+  lensUpdate();
 }
 let frostQ = false;
 function frostSoon() { if (!frostQ) { frostQ = true; requestAnimationFrame(() => { frostQ = false; frostPos(); }); } }
@@ -4456,6 +4537,131 @@ window.addEventListener('resize', () => {
   for (const k of keysEl.querySelectorAll('.k')) k._r = null;     // размер поменялся — координаты заново
   clearTimeout(frostRT); frostRT = setTimeout(() => { makeFrost(true); frostPos(); }, 80);
 });
+// =====================================================================
+// LIQUID GLASS: линза под каждой клавишей. Как у стекла: по краю свет гнётся к центру,
+// цвета чуть расходятся, по контуру идёт блик от источника света, а середина прозрачная.
+// Плотность подбирается под фон, чтобы буквы читались. Готовые раскладки лежат в кэше.
+// =====================================================================
+const lensCache = new Map();
+let lensSrc = null, lensQ = 0;
+function lensReset() { lensCache.clear(); lensSrc = null; }
+function glassWall(ctx, W, H) {          // свой фон для стекла, когда нет фото: яркие волны, чтобы было что преломлять
+  const [r, g, b] = hexRgb(toHex(cssVar('--accent'))), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  const h = d < 8 ? 240 : (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60, s = d < 8 ? 0 : 1, dk = isDark();
+  const c = (dh, sat, l) => `hsl(${h + dh * (dk ? .65 : 1)} ${sat * s}% ${l}%)`;
+  const lg = ctx.createLinearGradient(0, 0, W, H);
+  lg.addColorStop(0, dk ? c(-30, 60, 14) : c(-35, 90, 84)); lg.addColorStop(1, dk ? c(30, 65, 9) : c(35, 85, 80));
+  ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+  const R = [[.02, .30, -.05, .42, -45, 0], [.30, .12, .55, .30, 40, .5], [.52, .62, .28, .72, -15, .2], [.86, .50, .92, .66, 70, .7], [1.05, .82, 1.0, .98, 15, .4]];
+  for (const [y0, y1, y2, y3, dh, k] of R) {
+    const p = new Path2D(); p.moveTo(-10, y0 * H); p.bezierCurveTo(W * .3, y1 * H - H * .25, W * .62, y2 * H + H * .32, W + 10, y3 * H - H * .1);
+    p.lineTo(W + 10, y3 * H + H * .34); p.bezierCurveTo(W * .7, y2 * H + H * .62, W * .3, y1 * H + H * .12, -10, y0 * H + H * .36); p.closePath();
+    const gr = ctx.createLinearGradient(0, y0 * H, W * (.4 + k * .4), y0 * H + H * .5);
+    gr.addColorStop(0, dk ? c(dh, 80, 46) : c(dh, 95, 70)); gr.addColorStop(1, dk ? c(dh + 35, 75, 20) : c(dh + 35, 90, 86));
+    ctx.fillStyle = gr; ctx.globalAlpha = .85; ctx.fill(p);
+    ctx.globalAlpha = dk ? .3 : .7; ctx.lineWidth = 1.5; ctx.strokeStyle = dk ? c(dh, 90, 75) : '#fff'; ctx.stroke(p);
+  }
+  ctx.globalAlpha = 1;
+}
+function lensSource(W, H, s) {
+  if (lensSrc && lensSrc.W === W && lensSrc.H === H) return lensSrc;
+  const w = Math.round(W * s), h = Math.round(H * s);
+  const a = document.createElement('canvas'); a.width = w; a.height = h;
+  const x = a.getContext('2d'); x.scale(s, s); paintBase(x, W, H, 0);
+  const soft = px => { const o = document.createElement('canvas'); o.width = w; o.height = h; const q = o.getContext('2d', { willReadFrequently: true });
+    q.drawImage(a, 0, 0); q.filter = `blur(${px * s}px) saturate(1.35)`; q.drawImage(a, 0, 0); return q.getImageData(0, 0, w, h); };
+  const ub = (cfg.blur || 0) * .4;
+  return lensSrc = { W, H, w, h, edge: soft(.6 + ub), mid: soft(4 + ub) };
+}
+function lensBake(items, W, H, s) {
+  const { w, h, edge, mid } = lensSource(W, H, s), E = edge.data, M = mid.data;
+  const out = new ImageData(new Uint8ClampedArray(M), w, h), O = out.data, dk = document.body.classList.contains('dark');
+  const at = (X, Y, ch) => {                         // цвет между пикселями
+    X = X < 0 ? 0 : X > w - 1.01 ? w - 1.01 : X; Y = Y < 0 ? 0 : Y > h - 1.01 ? h - 1.01 : Y;
+    const xi = X | 0, yi = Y | 0, fx = X - xi, fy = Y - yi, i = (yi * w + xi) * 4 + ch, j = i + w * 4;
+    return (E[i] * (1 - fx) + E[i + 4] * fx) * (1 - fy) + (E[j] * (1 - fx) + E[j + 4] * fx) * fy;
+  };
+  for (const [x0, y0, kw, kh, rad] of items) {
+    const X0 = x0 * s, Y0 = y0 * s, hw = kw * s / 2, hh = kh * s / 2, cx = X0 + hw, cy = Y0 + hh, r = Math.min(rad * s, hw, hh);
+    const bz = Math.min(13 * s, Math.min(hw, hh) * .62), mag = bz * 1.55;
+    let sum = 0, n = 0;                              // насколько светло под клавишей → сколько плёнки нужно
+    for (let y = Math.max(0, Y0 | 0); y < Math.min(h, Y0 + hh * 2); y += 5) for (let x = Math.max(0, X0 | 0); x < Math.min(w, X0 + hw * 2); x += 5) { const i = (y * w + x) * 4; sum += M[i] * .3 + M[i + 1] * .59 + M[i + 2] * .11; n++; }
+    const L = n ? sum / n / 255 : .5;
+    const ta = dk ? Math.min(.6, Math.max(.1, 1 - .37 / Math.max(L, .01))) : Math.min(.62, Math.max(.16, (.72 - L) / Math.max(.05, 1 - L)));
+    const T = dk ? [16, 14, 26] : [255, 255, 255];
+    for (let y = Math.max(0, Math.floor(Y0)); y < Math.min(h, Math.ceil(Y0 + hh * 2)); y++) for (let x = Math.max(0, Math.floor(X0)); x < Math.min(w, Math.ceil(X0 + hw * 2)); x++) {
+      const px = x + .5 - cx, py = y + .5 - cy, qx = Math.abs(px) - hw + r, qy = Math.abs(py) - hh + r;
+      let nx = 0, ny = 0, dist;
+      if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy); dist = r - l; nx = qx / (l || 1); ny = qy / (l || 1); }
+      else if (qx > qy) { dist = r - qx; nx = 1; } else { dist = r - qy; ny = 1; }
+      if (px < 0) nx = -nx; if (py < 0) ny = -ny;
+      const i = (y * w + x) * 4;
+      let R = M[i], G = M[i + 1], B = M[i + 2], a = ta;
+      if (dist < bz) {
+        const t = 1 - Math.max(0, dist) / bz, bend = 1 - Math.sqrt(Math.max(0, 1 - t * t)), m = mag * bend, f = Math.min(1, t * 1.8);
+        R += (at(x - nx * m * .86, y - ny * m * .86, 0) - R) * f;
+        G += (at(x - nx * m, y - ny * m, 1) - G) * f;
+        B += (at(x - nx * m * 1.14, y - ny * m * 1.14, 2) - B) * f;
+        a = ta * (1 - .5 * bend);                    // по краю плёнка тоньше — видно, как гнётся фон
+      }
+      R += (T[0] - R) * a; G += (T[1] - G) * a; B += (T[2] - B) * a;
+      const dot = nx * -.55 + ny * -.835, e = dist / s;
+      if (e < 7) {
+        const rim = Math.max(0, 1 - Math.abs(e - .8) / 1.1), lit = dot > 0 ? Math.pow(dot, 1.6) : Math.pow(-dot, 2.4) * .7;
+        const v = Math.min(1, rim * (.16 + lit * (dk ? .72 : .95)) + Math.max(0, 1 - e / 7) * lit * .14);
+        const sh = Math.max(0, 1 - Math.abs(e - 2.6) / 2.4) * (1 - lit) * (dk ? .16 : .09);
+        R *= 1 - sh; G *= 1 - sh; B *= 1 - sh;
+        R += (255 - R) * v; G += (255 - G) * v; B += (255 - B) * v;
+      }
+      O[i] = R; O[i + 1] = G; O[i + 2] = B;
+    }
+  }
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(out, 0, 0);
+  return c.toDataURL('image/jpeg', .92);
+}
+function lensUpdate() {
+  cancelAnimationFrame(lensQ);
+  const on = cfg.style === 'glass' && !cfg.lite && MODE !== 'settings';
+  if (!on) { document.body.classList.remove('lens'); return; }
+  document.body.classList.add('lens');               // форма клавиш сразу «стеклянная», по ней и считаем
+  const els = [...document.querySelectorAll('#keys .k, #top>.ib')].filter(e => e.offsetParent);
+  if (!els.length) return;
+  const W = Math.max(1, innerWidth), H = Math.max(1, innerHeight), s = Math.min(2, Math.max(1, devicePixelRatio || 1));
+  const items = els.map(e => { const p = e._r ? [e._r.left, e._r.top] : pagePos(e); return [p[0], p[1], e.offsetWidth, e.offsetHeight, e.classList.contains('ib') ? 999 : e.classList.contains('space') ? 26 : e.classList.contains('enter') ? 22 : 16]; });
+  const sig = frostSig + '#' + items.map(i => i.join(',')).join(';');
+  const show = u => { document.documentElement.style.setProperty('--lens', `url("${u}")`); els.forEach(e => e.classList.add('lz')); };
+  if (lensCache.has(sig)) { show(lensCache.get(sig)); return; }
+  els.forEach(e => e.classList.remove('lz'));        // пока считаем — обычное стекло
+  lensQ = requestAnimationFrame(() => {
+    try { const u = lensBake(items, W, H, s); if (lensCache.size > 5) lensCache.delete(lensCache.keys().next().value); lensCache.set(sig, u); show(u); } catch (e) {}
+  });
+}
+keysEl.addEventListener('pointerdown', e => {        // свечение от пальца
+  if (!document.body.classList.contains('lens')) return;
+  const g = $('glow'), p = `translate(${e.clientX}px,${e.clientY}px)`;
+  if (g.animate) g.animate([{ transform: p + ' scale(.35)', opacity: .95 }, { transform: p + ' scale(1)', opacity: .8, offset: .35 }, { transform: p + ' scale(1.5)', opacity: 0 }], { duration: 520, easing: 'ease-out' });
+}, { passive: true });
+
+// 8-битный фон: небо с дизерингом, облака, холмы, ночью звёзды. Рисуется крошечным и растягивается пикселями
+function pixelScene(W, H) {
+  const k = 4, w = Math.max(8, Math.ceil(W / k)), h = Math.max(8, Math.ceil(H / k)), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), R = (a, b, ww, hh, col) => { x.fillStyle = col; x.fillRect(a | 0, b | 0, ww | 0, hh | 0); };
+  if (frostImg) {
+    const q = Math.max(w / frostImg.width, h / frostImg.height); x.drawImage(frostImg, (w - frostImg.width * q) / 2, (h - frostImg.height * q) / 2, frostImg.width * q, frostImg.height * q);
+    return c;
+  }
+  const dk = isDark(), [r, g, b] = hexRgb(toHex(cssVar('--accent')));
+  const mixc = (t, o) => `rgb(${r + (o[0] - r) * t | 0},${g + (o[1] - g) * t | 0},${b + (o[2] - b) * t | 0})`;
+  const sky = dk ? [.9, .82, .72, .6].map(t => mixc(t, [10, 8, 24])) : [.35, .5, .66, .8].map(t => mixc(t, [255, 255, 255]));
+  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const v = y / h * 3.4, l = v | 0; R(i, y, 1, 1, sky[Math.min(3, l + ((v - l) * 16 > BY[(y % 4) * 4 + i % 4] ? 1 : 0))]); }
+  const rn = i => { const v = Math.sin(i * 91.7) * 4375.5; return v - Math.floor(v); };
+  if (dk) { for (let i = 0; i < 40; i++) R(rn(i) * w, rn(i + 50) * h * .8, 1, 1, i % 4 ? '#ffffffb0' : '#fff'); R(w - 16, 3, 7, 7, '#fff3c4'); R(w - 17, 4, 9, 5, '#fff3c4'); }
+  else for (const [a, t] of [[.62, .05], [.86, .13], [.2, .42]]) { R(a * w, t * h, 14, 4, '#fff'); R(a * w + 3, t * h - 2, 7, 2, '#fff'); R(a * w - 2, t * h + 2, 18, 2, '#fff'); }
+  for (let i = 0; i < w; i++) { const a = Math.round((Math.sin(i * .09) + 1) * 3) + 7, d = Math.round((Math.sin(i * .16 + 2) + 1) * 2) + 3; R(i, h - a, 1, a, dk ? mixc(.55, [10, 8, 24]) : mixc(.2, [255, 255, 255])); R(i, h - d, 1, d, dk ? mixc(.35, [10, 8, 24]) : mixc(.12, [0, 0, 0])); }
+  return c;
+}
+
 // словари Т9 готовим заранее, пока клавиатура простаивает (а не на первом нажатии)
 (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => {
   try { dict('en'); dict('ru'); } catch (e) {}
