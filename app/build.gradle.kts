@@ -14,7 +14,7 @@ android {
         // номер сборки GitHub — каждое обновление получает свой номер и ставится поверх
         val build = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionCode = build
-        versionName = "1.$build"
+        versionName = "1.6.$build"
     }
     // отдельный APK под каждый тип процессора телефона — так файл в разы легче
     splits {

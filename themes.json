@@ -2,6 +2,16 @@
  "_": "Галерея тем PRIMM. Чтобы добавить тему: name — название, by — автор, code — код темы из настроек.",
  "themes": [
   {
+   "name": "Точки ночью",
+   "by": "PRIMM",
+   "code": "PRIMM-dots-mono-dark-system-0-click-50-0"
+  },
+  {
+   "name": "Точки днём",
+   "by": "PRIMM",
+   "code": "PRIMM-dots-mono-light-system-0-click-50-0"
+  },
+  {
    "name": "Конфетти",
    "by": "PRIMM",
    "code": "PRIMM-candy-pink-light-system-0-soft-60-0"

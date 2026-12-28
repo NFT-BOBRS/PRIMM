@@ -215,7 +215,17 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun haptic() { main.post { web.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK) } }
+        fun haptic() {
+            val c = when (prefs.getString("vib", "mid")) {
+                "off" -> return
+                "low" -> HapticFeedbackConstants.CLOCK_TICK
+                "high" -> HapticFeedbackConstants.LONG_PRESS
+                else -> HapticFeedbackConstants.CONTEXT_CLICK
+            }
+            main.post { web.performHapticFeedback(c) }
+        }
+
+        @JavascriptInterface fun setVib(v: String) { if (prefs.getString("vib", "mid") != v) prefs.edit().putString("vib", v).apply() }
     }
 
     // выбрать файл шрифта (.ttf/.otf) или звука

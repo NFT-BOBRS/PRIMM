@@ -613,9 +613,18 @@ class KeyboardService : InputMethodService() {
             }
         }
 
+        // вибрация: off / low / mid / high
+        @JavascriptInterface fun setVib(v: String) { if (prefs.getString("vib", "mid") != v) prefs.edit().putString("vib", v).apply() }
+
         @JavascriptInterface
         fun haptic() {
-            main.post { web?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP) }
+            val c = when (prefs.getString("vib", "mid")) {
+                "off" -> return
+                "low" -> HapticFeedbackConstants.CLOCK_TICK
+                "high" -> HapticFeedbackConstants.LONG_PRESS
+                else -> HapticFeedbackConstants.KEYBOARD_TAP
+            }
+            main.post { web?.performHapticFeedback(c) }
         }
 
         @JavascriptInterface
@@ -750,7 +759,7 @@ class KeyboardService : InputMethodService() {
         @JavascriptInterface
         fun setHeight(dp: Int, save: Boolean) {
             main.post {
-                val safe = dp.coerceIn(170, 480)
+                val safe = dp.coerceIn(170, 580)
                 if (save) prefs.edit().putInt("h", safe).apply()
                 val w = web ?: return@post
                 val lp = w.layoutParams ?: return@post

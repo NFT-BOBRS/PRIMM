@@ -21,6 +21,9 @@
 @font-face{font-family:"Handjet";size-adjust:122%;font-weight:400 700;font-display:block;src:url(fonts/handjet-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Handjet";size-adjust:122%;font-weight:400 700;font-display:block;src:url(fonts/handjet-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:"Press Start 2P";font-weight:400 700;font-display:block;src:url(fonts/press-start-2p-cyrillic-ext-400-normal.woff2) format("woff2");unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F}
+@font-face{font-family:"PRIMM Dots";font-weight:400 700;font-display:block;src:url(fonts/primm-dots-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"PRIMM Dots";font-weight:400 700;font-display:block;src:url(fonts/primm-dots-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"PRIMM Dots";font-weight:400 700;font-display:block;src:url(fonts/primm-dots-cyrillic-ext.woff2) format("woff2");unicode-range:U+0460-048F,U+0492-04AF,U+04B2-052F}
 :root{
   --font:"Google Sans Flex","Google Sans",Roboto,system-ui,sans-serif;
   --bg:#F3EDF7; --key:#FFFBFE; --keyText:#1D1B20; --fn:#E8DEF8; --fnText:#1D192B;
@@ -515,6 +518,48 @@ body.lens #glow{display:block}
 .st-pixel :is(#top,#keys) svg{shape-rendering:crispEdges;stroke-linecap:square;stroke-linejoin:miter}
 .st-pixel #pv{font-family:var(--kfont,var(--font));font-size:24px;clip-path:var(--np)}
 .stc .x8{border-radius:0;background:conic-gradient(var(--accent) 25%,var(--fn) 0 50%,var(--accent) 0 75%,var(--press) 0) 0 0/12px 13px;image-rendering:pixelated}
+
+/* =====================================================================
+   ТОЧКИ — чёрно-белая матрица, буквы из точек и один красный акцент
+   ===================================================================== */
+.st-dots #live{display:none}
+.st-dots .k{font-family:var(--kfont,var(--font));font-size:calc(30px * var(--fs,1));border-radius:13px;transition:transform .16s ease-out}
+.st-dots .k.space{font-size:calc(17px * var(--fs,1));border-radius:999px;color:var(--keyText)}
+.st-dots .k.fn{font-size:calc(17px * var(--fs,1));border-radius:999px}
+.st-dots .k.pop,.st-dots .k.enter{border-radius:999px}
+.st-dots .k.down{background:var(--keyText);color:var(--key);border-radius:999px;transform:scale(.95)}
+.st-dots .k.enter.down{background:var(--accent);color:var(--onAccent)}
+.st-dots .k i{font-family:var(--font)}
+.st-dots .ib{box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--keyText) 16%,transparent)}
+.st-dots #pv{font-family:var(--kfont,var(--font));font-size:38px;border-radius:999px!important}
+.st-dots :is(#setHead b,.shs b,.ph span){font-family:var(--kfont,var(--font));letter-spacing:.5px}
+.st-dots .shs{background:var(--key);color:var(--keyText)}
+#dotfx{display:none;position:fixed;left:0;top:0;width:210px;height:210px;pointer-events:none;z-index:7;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle,var(--keyText) 1.15px,transparent 1.6px) 0 0/7px 7px;
+  -webkit-mask-image:radial-gradient(circle,#000 8%,rgba(0,0,0,.45) 38%,transparent 68%);mask-image:radial-gradient(circle,#000 8%,rgba(0,0,0,.45) 38%,transparent 68%)}
+.st-dots #dotfx{display:block}
+.stc .d{background:radial-gradient(circle,#fff 1.3px,transparent 1.8px) 0 0/5.6px 5.6px,radial-gradient(circle at 78% 30%,#D71921 4px,transparent 4.6px),#111}
+
+/* ================= свой размер ================= */
+#keys{padding:0 var(--sx,0px)}
+body.own #keys{gap:calc(7px * var(--kg,1))}
+body.own .row{gap:calc(5px * var(--kg,1))}
+#sizeOwn{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+#sizeOwn:empty{display:none}
+body.pagemode #sizeOwn .sld{background:var(--bg);border-radius:22px}
+#rsz{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--bg) 62%,transparent);box-shadow:inset 0 0 0 3px var(--accent);touch-action:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--keyText)}
+#rsz .rh{position:absolute;display:grid;place-items:center;touch-action:none}
+#rsz .rh::after{content:"";background:var(--accent);border-radius:9px;transition:transform .3s var(--spring)}
+#rsz .rh.on::after{transform:scale(1.25)}
+#rsz .top{left:0;right:0;top:0;height:46px}#rsz .top::after{width:76px;height:12px}
+#rsz .side{top:46px;bottom:0;width:44px}#rsz .side::after{width:12px;height:62px}
+#rsz .side.l{left:var(--sx,0px)}#rsz .side.r{right:var(--sx,0px)}
+#rsz b{font-size:26px;font-weight:700}
+#rsz small{font-size:13px;opacity:.8;margin-top:-8px}
+#rsz .rb{display:flex;gap:8px}
+#rsz .rb div{height:42px;padding:0 20px;border-radius:21px;background:var(--fn);color:var(--fnText);display:grid;place-items:center;font-size:14px;font-weight:650}
+#rsz .rb div:last-child{background:var(--accent);color:var(--onAccent)}
 
 /* ================= снег ================= */
 #snow{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
@@ -1072,6 +1117,7 @@ body.pagemode #sheen{display:none!important}
 <div id="live"></div>
 <div id="sheen"></div>
 <div id="glow"></div>
+<div id="dotfx"></div>
 <div id="pv"></div>
 
 <div id="top">
@@ -1157,15 +1203,16 @@ body.pagemode #sheen{display:none!important}
   <section class="grp" data-g="bg" data-p="look"><header class="gh"><i class="gi"></i><div><b>Фон</b><small>своё фото или живой фон</small></div></header>
     <div class="sec">Фон</div><div class="bgr" id="bgRow"></div><div id="blurBox"></div>
     <div class="sec sec2">Живой фон</div><div class="seg" id="liveSeg"></div></section>
-  <section class="grp" data-g="size" data-p="keys"><header class="gh"><i class="gi"></i><div><b>Размер клавиш</b><small>от мини до больших</small></div></header>
-    <div class="sec">Размер клавиш</div><div class="seg" id="sizeSeg"></div>
+  <section class="grp" data-g="size" data-p="keys"><header class="gh"><i class="gi"></i><div><b>Размер клавиш</b><small>готовые или свой</small></div></header>
+    <div class="sec">Размер клавиш</div><div class="seg" id="sizeSeg"></div><div id="sizeOwn"></div>
     <div class="sec sec2">Одной рукой</div><div class="seg" id="oneSeg"></div><div id="keyx" class="rows"></div></section>
   <section class="grp" data-g="phr" data-p="phr"><header class="gh"><i class="gi"></i><div><b>Быстрые фразы</b><small>кнопка 💬 на клавиатуре</small></div></header>
     <div class="sec">Быстрые фразы</div><div id="phrSet" class="rows"></div><div id="phrAdd"></div></section>
   <section class="grp" data-g="t9" data-p="type"><header class="gh"><i class="gi"></i><div><b>Т9 и набор</b><small>подсказки, свайп, автозамена</small></div></header>
     <div class="sec">Т9</div><div id="t9" class="rows"></div></section>
-  <section class="grp" data-g="sound" data-p="keys"><header class="gh"><i class="gi"></i><div><b>Звук клавиш</b><small>готовые или свой файл</small></div></header>
-    <div class="sec">Звук клавиш</div><div class="snd" id="sounds"></div><div id="volBox" class="rows"></div></section>
+  <section class="grp" data-g="sound" data-p="keys"><header class="gh"><i class="gi"></i><div><b>Звук и вибрация</b><small>готовые звуки, свой файл, сила вибрации</small></div></header>
+    <div class="sec">Звук клавиш</div><div class="snd" id="sounds"></div><div id="volBox" class="rows"></div>
+    <div class="sec sec2">Вибрация</div><div class="seg" id="vibSeg"></div></section>
   <section class="grp" data-g="font" data-p="look"><header class="gh"><i class="gi"></i><div><b>Шрифт</b><small>или загрузи свой .ttf</small></div></header>
     <div class="sec">Шрифт</div><div class="fonts" id="fonts"></div><div id="fontMine" class="rows"></div></section>
   <section class="grp" data-g="fx" data-p="fx"><header class="gh"><i class="gi"></i><div><b>Эффекты</b><small>3D-стекло, живой текст, снег</small></div></header>
@@ -1228,7 +1275,7 @@ const A = window.Android || (() => {
   const APP = window.App || (() => { try { return parent !== window ? parent.App : null; } catch (e) { return null; } })();
   if (APP && MODE) for (const k of ['haptic', 'pickBg', 'clearBg', 'getBg', 'bgVersion', 'getFont', 'fontVersion', 'fontName',
     'pickFont', 'clearFont', 'pickSound', 'clearSound', 'soundName', 'setSound', 'click', 'getCfg', 'setCfg', 'theme',
-    'getKV', 'setKV', 'copyText', 'readClip', 'share'])
+    'getKV', 'setKV', 'copyText', 'readClip', 'share', 'setVib', 'openUrl'])
     if (typeof APP[k] === 'function') m[k] = (...a) => APP[k](...a);
   return m;
 })();
@@ -2388,6 +2435,7 @@ function toast(t) {
   clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
 }
 const LOCAL_ACT = {
+  resize() { rszOpen(); },
   resetTouch() {
     if (!touchCount()) return;
     TOUCH = { k: {}, heat: [], map: TOUCH && TOUCH.map, n: 0 };
@@ -2753,7 +2801,7 @@ function renderMenu() {
     : id === 'mix' ? '<b style="font-size:20px">🧪</b>' : $(id + 'Btn').innerHTML;
   $('menuGrid').innerHTML = MENU.map(([id, n], i) =>
     `<div class="mt ${id === 'fnt' && fancy ? 'on' : ''} ${id === 'set' ? 'acc' : ''}" data-mi="${id}" style="animation-delay:${i * 22}ms"><div class="mi">${icon(id)}</div>${n}</div>`).join('');
-  const Q = [['one', '🤚 Одной рукой', cfg.one !== 'off'], ['incog', '🕶 Инкогнито', !!cfg.incog], ['dark', '🌙 Тёмная', isDark()]];
+  const Q = [['one', '🤚 Одной рукой', cfg.one !== 'off'], ['size', '↕ Размер', false], ['incog', '🕶 Инкогнито', !!cfg.incog], ['dark', '🌙 Тёмная', isDark()]];
   $('menuQuick').innerHTML = Q.map(([id, n, on], i) => `<div class="mq ${on ? 'on' : ''}" data-mq="${id}" style="animation-delay:${180 + i * 30}ms">${n}</div>`).join('');
 }
 $('menuBtn').innerHTML = S('<rect x="4" y="4" width="6.5" height="6.5" rx="2.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="3.25"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="3.25"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2.2"/>', true);
@@ -2777,6 +2825,7 @@ $('menuPanel').addEventListener('click', e => {
   if (q) {
     A.haptic();
     const id = q.dataset.mq;
+    if (id === 'size') { rszOpen(); return; }
     if (id === 'one') { cfg.one = cfg.one === 'off' ? 'right' : 'off'; store('cfg', JSON.stringify(cfg)); openPanel(false); applyOne(); return; }
     if (id === 'incog') { cfg.incog = !cfg.incog; store('cfg', JSON.stringify(cfg)); applyIncog(); }
     if (id === 'dark') { cfg.sched = false; cfg.mode = isDark() ? 'light' : 'dark'; saveCfg(); }
@@ -2850,10 +2899,14 @@ document.querySelector('#esBar .esi').innerHTML = ICON.search;
 // =====================================================================
 const SIZES = { xs: { h: 188, fs: 0.8, name: 'Мини' }, s: { h: 252, fs: 0.92, name: 'Малые' },
   m: { h: 292, fs: 1, name: 'Обычные' }, l: { h: 336, fs: 1.1, name: 'Большие' } };
+const OWN = { oh: [180, 420], ofs: [70, 140], ogp: [0, 200], osx: [0, 70] };      // пределы «своего» размера
 function applySize() {
-  const z = SIZES[cfg.size] || SIZES.m;
-  document.documentElement.style.setProperty('--fs', z.fs);
-  document.body.classList.toggle('mini', cfg.size === 'xs');
+  const own = cfg.size === 'own', z = own ? { h: cfg.oh, fs: cfg.ofs / 100 } : SIZES[cfg.size] || SIZES.m, rt = document.documentElement.style;
+  rt.setProperty('--fs', z.fs);
+  rt.setProperty('--kg', own ? cfg.ogp / 100 : 1); rt.setProperty('--sx', (own ? cfg.osx : 0) + 'px');
+  document.body.classList.toggle('own', own);
+  document.body.classList.toggle('mini', z.h < 215);
+  if (typeof frostSoon === 'function' && keysEl.firstChild) { for (const k of keysEl.querySelectorAll('.k')) k._r = null; try { frostSoon(); } catch (e) {} }
   const extra = tr.on || es.on || ph.on;
   if (A.setHeight) A.setHeight(z.h + (extra ? 96 : 0) + (+cfg.navx || 0), !extra);
 }
@@ -3823,6 +3876,7 @@ const STYLES = [
   { id: 'clear', name: 'Прозрачная', cls: 'c' },
   { id: 'candy', name: 'Пёстрый', cls: 'p' },
   { id: 'pixel', name: 'Пиксельный', cls: 'x8' },
+  { id: 'dots', name: 'Точки', cls: 'd' },
 ];
 const MODES = [['auto', 'Авто'], ['light', 'Светлая'], ['dark', 'Тёмная']];
 const FONTS = [
@@ -3833,10 +3887,11 @@ const FONTS = [
   { id: 'mono', name: 'Mono', css: '"JetBrains Mono",monospace' },
   { id: 'caveat', name: 'Caveat', css: 'Caveat,cursive' },
   { id: 'pixel', name: '8-бит', css: '"Handjet",monospace' },
+  { id: 'dots', name: 'Точки', css: '"PRIMM Dots",sans-serif' },
 ];
 
 let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
-  lite: false, blur: 0, cblur: 55, see: 65, langs: ['ru', 'en'], caps: true, lay: {}, navx: 0, learn: true, predict: true, sound: 'off', vol: 60,
+  lite: false, blur: 0, cblur: 55, see: 65, langs: ['ru', 'en'], caps: true, lay: {}, vib: 'mid', oh: 292, ofs: 100, ogp: 100, osx: 0, oset: false, navx: 0, learn: true, predict: true, sound: 'off', vol: 60,
   eggs: true, sched: false, from: 21, to: 7, one: 'off',
   calc: true, translit: false, incog: false, gest: true, live: 'off', adapt: true, tilt: false, words: true, lastSnd: 'click',
   phr: ['Скоро буду!', 'Ок, договорились 👍', 'Перезвоню позже', 'Спасибо!'] };
@@ -3849,7 +3904,7 @@ function reloadCfg() {
   try { c = JSON.parse(store('cfg') || '{}'); } catch (e) { return; }
   cfg = Object.assign({ ...CFG0 }, c);
   fixLang();
-  loadFont(); applyTheme(); applySize(); applySnow(); applySound(); applyOne(); applyLive(); applyIncog(); applyTilt(); setNav();
+  loadFont(); applyTheme(); applySize(); applySnow(); applySound(); applyVib(); applyOne(); applyLive(); applyIncog(); applyTilt(); setNav();
   lastSig = ''; render();
   if (panel === 'set' || MODE === 'settings') renderSettings();
 }
@@ -3858,6 +3913,8 @@ window.addEventListener('message', e => { if (e.data === 'cfg') reloadCfg(); });
 // ---------- звук клавиш ----------
 const SOUNDS = [['off', 'Без звука'], ['click', 'Щелчок'], ['soft', 'Мягкий'], ['mech', 'Механика'],
   ['bubble', 'Пузырь'], ['drop', 'Капля'], ['typewriter', 'Машинка']];
+const VIBS = [['off', 'Выкл'], ['low', 'Слабая'], ['mid', 'Обычная'], ['high', 'Сильная']];
+function applyVib() { if (A.setVib) A.setVib(cfg.vib || 'mid'); }
 function applySound() { if (A.setSound) A.setSound(cfg.sound, cfg.vol / 100); }
 function keySound(k) { if (cfg.sound !== 'off' && A.click) A.click(k === 'space' ? 1 : k === 'bksp' ? 2 : 0, false); }
 
@@ -3912,12 +3969,17 @@ function applyTheme() {
     return;
   }
   const LV = liveOn() ? LIVE[cfg.live] : null;
-  const t = LV ? themeFor(LV.color, LV.dark) : themeFor(cfg.color, isDark());
+  let t = LV ? themeFor(LV.color, LV.dark) : themeFor(cfg.color, isDark());
+  if (cfg.style === 'dots') {                    // чёрно-белый; акцент красный, если не выбран другой цвет
+    const dk = LV ? LV.dark : isDark(), own = !['you', 'mono', 'red'].includes(cfg.color);
+    t = { ...(dk ? { bg: '#000000', key: '#1b1b1b', keyText: '#ffffff', fn: '#2c2c2c', fnText: '#ffffff', press: '#4a4a4a' }
+      : { bg: '#e4e4e4', key: '#ffffff', keyText: '#0c0c0c', fn: '#cfcfcf', fnText: '#0c0c0c', press: '#b5b5b5' }), accent: own ? t.accent : '#d71921', onAccent: own ? t.onAccent : '#ffffff' };
+  }
   const root = document.documentElement.style;
   for (const k in t) root.setProperty('--' + k, t[k]);
   const pxF = cfg.style === 'pixel' && cfg.font === 'system' ? 'pixel' : cfg.font;      // пиксельный стиль сам берёт пиксельный шрифт
   root.setProperty('--font', (FONTS.find(f => f.id === pxF) || FONTS[0]).css);
-  if (pxF === 'pixel') root.setProperty('--kfont', '"Press Start 2P","Handjet",monospace'); else root.removeProperty('--kfont');
+  if (pxF === 'pixel') root.setProperty('--kfont', '"Press Start 2P","Handjet",monospace'); else if (cfg.style === 'dots' && cfg.font === 'system') root.setProperty('--kfont', '"PRIMM Dots",' + FONTS[0].css); else root.removeProperty('--kfont');
   const cp = PRESETS.find(p => p.id === (LV ? LV.color : cfg.color)); root.setProperty('--h0', cp && cp.h !== undefined ? cp.h : 265);
   document.body.classList.toggle('uj', cfg.font === 'unbounded');
   document.body.classList.toggle('dark', LV ? LV.dark : isDark());
@@ -3957,8 +4019,12 @@ function renderSettings() {
       ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>' : '';
     return `<div class="dot ${cfg.color === p.id ? 'sel' : ''}" data-c="${p.id}" style="background:${bg};color:${t.onAccent}">${icon}</div>`;
   }).join('');
-  $('sizeSeg').innerHTML = Object.entries(SIZES).map(([id, z]) =>
+  $('sizeSeg').innerHTML = [...Object.entries(SIZES), ['own', { name: 'Свой' }]].map(([id, z]) =>
     `<div class="${cfg.size === id ? 'sel' : ''}" data-sz="${id}">${z.name}</div>`).join('');
+  const osl = (k, name) => { const [a, b] = OWN[k], v = cfg[k]; return `<div class="sld"><span>${name}</span><input type="range" data-own="${k}" min="${a}" max="${b}" step="${k === 'oh' || k === 'osx' ? 2 : 5}" value="${v}" style="--p:${(v - a) / (b - a) * 100}%"><b>${v}</b></div>`; };
+  $('sizeOwn').innerHTML = (cfg.size === 'own' ? osl('oh', 'Высота') + osl('ofs', 'Буквы') + osl('ogp', 'Промежутки') + osl('osx', 'Отступ по бокам') : '')
+    + (MODE ? '' : '<div class="tgr btn" data-act="resize">↕ Потянуть пальцем</div>');
+  $('vibSeg').innerHTML = VIBS.map(([id, n]) => `<div class="${(cfg.vib || 'mid') === id ? 'sel' : ''}" data-vib="${id}">${n}</div>`).join('');
   $('t9').innerHTML =
     `<div class="tgr" data-tg="sugg"><div>Подсказки слов<small>полоска над клавиатурой</small></div><div class="tg ${cfg.sugg ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="swipe"><div>Свайп-набор<small>веди пальцем по буквам</small></div><div class="tg ${cfg.swipe ? 'on' : ''}"></div></div>`
@@ -4077,7 +4143,7 @@ setPanel.addEventListener('click', e => {
   if (!d && !m && !f && !st && !sz && !tg) return;
   A.haptic();
   if (st) cfg.style = st.dataset.st;
-  if (sz) { cfg.size = sz.dataset.sz; applySize(); }
+  if (sz) { if (sz.dataset.sz === 'own') ownStart(); else cfg.size = sz.dataset.sz; applySize(); }
   if (tg) {
     cfg[tg.dataset.tg] = !cfg[tg.dataset.tg];
     if (tg.dataset.tg === 'digits') { lastSig = ''; render(); }
@@ -4121,7 +4187,17 @@ setPanel.addEventListener('input', e => {
   cfg.navx = v; e.target.style.setProperty('--p', v / .4 + '%'); $('navxRV').textContent = v;
   setNav(); applySize();
 });
-setPanel.addEventListener('change', e => { if (e.target.id === 'navxR') saveCfg(); });
+setPanel.addEventListener('change', e => { if (e.target.id === 'navxR' || e.target.dataset.own) saveCfg(); });
+setPanel.addEventListener('input', e => {                 // ползунки своего размера
+  const k = e.target.dataset.own; if (!k) return;
+  const v = +e.target.value, [a, b] = OWN[k]; if (v !== cfg[k]) A.haptic();
+  cfg[k] = v; e.target.style.setProperty('--p', (v - a) / (b - a) * 100 + '%'); e.target.nextElementSibling.textContent = v;
+  if (k !== 'oh') applySize();                            // высоту меняем, когда отпустил: иначе ползунок уезжает из-под пальца
+});
+setPanel.addEventListener('click', e => {
+  const v = e.target.closest('[data-vib]'); if (!v) return;
+  e.stopImmediatePropagation(); cfg.vib = v.dataset.vib; applyVib(); saveCfg(); A.haptic();
+}, true);
 setPanel.addEventListener('keydown', e => { if (e.target.id === 'phInput' && e.key === 'Enter') LOCAL_ACT.addPhraseApp(); });
 // громкость звука клавиш
 setPanel.addEventListener('input', e => {
@@ -4172,7 +4248,7 @@ function pageSub(id) {
   }
   if (id === 'langs') return myLangs().map(l => LANGI[l].name).join(', ');
   if (id === 'type') return on([['swipe', 'свайп'], ['sugg', 'Т9'], ['autofix', 'автозамена'], ['gest', 'жесты'], ['adapt', 'под пальцы']]).join(', ') || 'всё выключено';
-  if (id === 'keys') return (SIZES[cfg.size] || SIZES.m).name + ' · ' + (cfg.sound === 'off' ? 'без звука' : ((SOUNDS.find(x => x[0] === cfg.sound) || [0, 'свой звук'])[1]).toLowerCase());
+  if (id === 'keys') return (cfg.size === 'own' ? 'Свой размер' : (SIZES[cfg.size] || SIZES.m).name) + ' · ' + (cfg.vib === 'off' ? 'без вибрации · ' : '') + (cfg.sound === 'off' ? 'без звука' : ((SOUNDS.find(x => x[0] === cfg.sound) || [0, 'свой звук'])[1]).toLowerCase());
   if (id === 'fx') { const l = on([['tilt', '3D-стекло'], ['words', 'живой текст'], ['eggs', 'пасхалки'], ['snow', 'снег']]); return l.join(', ') || 'всё выключено'; }
   if (id === 'phr') return cfg.phr.length ? cfg.phr.length + ' ' + plural(cfg.phr.length, 'фраза', 'фразы', 'фраз') : 'добавь свои';
   if (id === 'priv') return cfg.incog ? 'инкогнито включено' : udSize() + ' ' + plural(udSize(), 'выученное слово', 'выученных слова', 'выученных слов');
@@ -4243,7 +4319,7 @@ function setIndex() {
   }
   return out;
 }
-const SYN = { 'тема': 'тёмная светлая цвет', 'цвет': 'тема акцент', 'фон': 'фото обои живой', 'звук': 'громкость щелчок вибрация', 'размер': 'большие маленькие высота',
+const SYN = { 'вибрация': 'вибро отдача haptic отключить', 'свой': 'высота ширина', 'тема': 'тёмная светлая цвет', 'цвет': 'тема акцент', 'фон': 'фото обои живой', 'звук': 'громкость щелчок вибрация', 'размер': 'большие маленькие высота',
   'приватность': 'пароль инкогнито', 'шрифт': 'буквы', 'эффекты': '3d стекло гироскоп', 'т9': 'подсказки автокоррекция' };
 function findSet(q) {
   const box = $('setFind'); if (!box) return;
@@ -4392,6 +4468,7 @@ function galPal(code) {
   const ld = live === 'sakura' ? false : live ? true : dark;
   const key = st === 'glass' || st === 'clear' ? (ld ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.6)') : st === 'matte' ? (ld ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.72)') : `hsl(${h},${30 * sat}%,${ld ? 20 : 99}%)`;
   const acc = `hsl(${h},${65 * sat}%,${ld ? 72 : 48}%)`;
+  if (st === 'dots') return { bg: `radial-gradient(circle,${ld ? '#ffffff38' : '#00000030'} 1px,transparent 1.4px) 0 0/6px 6px,${ld ? '#000' : '#e4e4e4'}`, key: ld ? '#242424' : '#fff', acc: ['you', 'mono', 'red'].includes(col) ? '#d71921' : acc, st, h, ld };
   return { bg, key, acc, st, h, ld };
 }
 function renderGal() {
@@ -4476,6 +4553,7 @@ function makeFrost(force) {
   frostSig = sig; lensReset();
   if (!on) {
     root.removeProperty('--frost'); root.removeProperty('--lens'); document.body.classList.remove('lens');
+    if (cfg.style === 'dots') { bg.style.backgroundImage = `url("${dotsScene(W, H).toDataURL()}")`; return; }
     if (cfg.style === 'pixel') { bg.style.backgroundImage = `url("${pixelScene(W, H).toDataURL()}")`; return; }
     if (bgUrl && frostImg && ub) {        // фото с размытием: размываем один раз в картинку
       const a = document.createElement('canvas'); a.width = W; a.height = H;
@@ -4642,6 +4720,80 @@ keysEl.addEventListener('pointerdown', e => {        // свечение от п
   if (g.animate) g.animate([{ transform: p + ' scale(.35)', opacity: .95 }, { transform: p + ' scale(1)', opacity: .8, offset: .35 }, { transform: p + ' scale(1.5)', opacity: 0 }], { duration: 520, easing: 'ease-out' });
 }, { passive: true });
 
+// =====================================================================
+// СТИЛЬ «ТОЧКИ»: фон — матрица точек (своё фото превращается в чёрно-белый полутон), от пальца точки загораются
+// =====================================================================
+function dotsScene(W, H) {
+  const s = 2, st = 7, c = document.createElement('canvas'); c.width = W * s; c.height = H * s;
+  const x = c.getContext('2d'); x.scale(s, s);
+  x.fillStyle = cssVar('--bg'); x.fillRect(0, 0, W, H);
+  const dk = document.body.classList.contains('dark'), nx = Math.ceil(W / st), ny = Math.ceil(H / st);
+  let px = null;
+  if (frostImg) {
+    const t = document.createElement('canvas'); t.width = nx; t.height = ny; const g = t.getContext('2d');
+    const q = Math.max(nx / frostImg.width, ny / frostImg.height); g.imageSmoothingQuality = 'high';
+    g.drawImage(frostImg, (nx - frostImg.width * q) / 2, (ny - frostImg.height * q) / 2, frostImg.width * q, frostImg.height * q);
+    px = g.getImageData(0, 0, nx, ny).data;
+  }
+  x.fillStyle = dk ? '#fff' : '#000';
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    let r = .8, a = dk ? .2 : .16;
+    if (px) { const k = (j * nx + i) * 4, l = (px[k] * .3 + px[k + 1] * .59 + px[k + 2] * .11) / 255; r = .5 + (dk ? l : 1 - l) * 2.6; a = .62; }
+    x.globalAlpha = a; x.beginPath(); x.arc(i * st + st / 2, j * st + st / 2, r, 0, 7); x.fill();
+  }
+  return c;
+}
+keysEl.addEventListener('pointerdown', e => {
+  if (cfg.style !== 'dots' || cfg.lite) return;
+  const g = $('dotfx'), sn = v => Math.round((v - 105) / 7) * 7;          // по сетке, чтобы точки совпадали с фоном
+  g.style.transform = `translate(${sn(e.clientX)}px,${sn(e.clientY)}px)`;
+  if (g.animate) g.animate([{ opacity: .9 }, { opacity: .55, offset: .3 }, { opacity: 0 }], { duration: 480, easing: 'steps(7,end)' });
+}, { passive: true });
+
+// =====================================================================
+// СВОЙ РАЗМЕР: тянешь верх клавиатуры — меняется высота, тянешь бока — ширина
+// =====================================================================
+function ownStart() {                       // начинаем с того размера, который стоит сейчас
+  if (cfg.size === 'own') return;
+  const z = SIZES[cfg.size] || SIZES.m;
+  if (!cfg.oset) { cfg.oh = z.h; cfg.ofs = Math.round(z.fs * 100); cfg.oset = true; }
+  cfg.size = 'own';
+}
+function rszOpen() {
+  if ($('rsz')) return;
+  ownStart(); openPanel(false); applySize();
+  const d = document.createElement('div'); d.id = 'rsz';
+  d.innerHTML = `<div class="rh top" data-r="h"></div><div class="rh side l" data-r="l"></div><div class="rh side r" data-r="r"></div>
+    <b></b><small>тяни за верх или за бока</small><div class="rb"><div data-rx="def">Обычный</div><div data-rx="ok">Готово</div></div>`;
+  document.body.appendChild(d);
+  const lab = () => { d.querySelector('b').textContent = cfg.oh + (cfg.osx ? ' · −' + cfg.osx * 2 : ''); };
+  let g = null, raf = 0; lab();
+  const apply = () => { raf = 0; applySize(); lab(); };
+  d.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    const h = e.target.closest('[data-r]'); if (!h) return;
+    A.haptic(); h.classList.add('on'); try { h.setPointerCapture(e.pointerId); } catch (x) {}
+    // экранные координаты: сама клавиатура при этом растёт, и обычные «прыгали» бы
+    g = { h, k: h.dataset.r, x: e.screenX, y: e.screenY, oh: cfg.oh, sx: cfg.osx };
+  });
+  d.addEventListener('pointermove', e => {
+    if (!g) return;
+    if (g.k === 'h') cfg.oh = clampN(Math.round((g.oh + g.y - e.screenY) / 2) * 2, OWN.oh[0], OWN.oh[1]);
+    else cfg.osx = clampN(Math.round((g.sx + (g.k === 'l' ? 1 : -1) * (e.screenX - g.x)) / 2) * 2, 0, OWN.osx[1]);
+    if (!raf) raf = requestAnimationFrame(apply);
+  });
+  const end = () => { if (!g) return; g.h.classList.remove('on'); g = null; apply(); store('cfg', JSON.stringify(cfg)); };
+  d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
+  d.addEventListener('click', e => {
+    const b = e.target.closest('[data-rx]'); if (!b) return;
+    A.haptic();
+    if (b.dataset.rx === 'def') { Object.assign(cfg, { oh: SIZES.m.h, ofs: 100, ogp: 100, osx: 0 }); apply(); store('cfg', JSON.stringify(cfg)); return; }
+    rszClose();
+  });
+}
+function rszClose() { const d = $('rsz'); if (!d) return; d.remove(); applySize(); saveCfg(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) rszClose(); });
+
 // 8-битный фон: небо с дизерингом, облака, холмы, ночью звёзды. Рисуется крошечным и растягивается пикселями
 function pixelScene(W, H) {
   const k = 4, w = Math.max(8, Math.ceil(W / k)), h = Math.max(8, Math.ceil(H / k)), c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -4697,6 +4849,7 @@ loadFont();
 applyTheme();
 applySize();
 applySound();
+applyVib();
 // кнопка фраз, иконки
 const phrBtn = $('phrBtn');
 phrBtn.innerHTML = ICON.phr;

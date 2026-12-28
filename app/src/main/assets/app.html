@@ -400,7 +400,7 @@ let tab = 'home', stLoaded = false, pvH = 292;
 const scrollPos = { home: 0, settings: 0 };
 function sizePreview() {
   let c = {}; try { c = JSON.parse(App.getCfg ? App.getCfg() || '{}' : '{}'); } catch (e) {}
-  pvH = PV_H[c.size] || 292;
+  pvH = c.size === 'own' ? Math.min(380, Math.max(180, +c.oh || 292)) : PV_H[c.size] || 292;
   $('pvw').style.height = pvH + 'px';
   $('pvs').style.height = pvH + 'px';
   onScroll();
