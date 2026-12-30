@@ -1559,9 +1559,17 @@ function setLearn(on) { learnOk = !!on; }
 // какое слово обычно пишешь после prev (только то, что было хотя бы 2 раза)
 function predictNext(prev) {
   if (!HAS_DICT(lang)) return [];
-  const lp = norm(prev), pre = lp + ' ', out = [];
+  const lp = norm(prev), pre = lp + ' ', L = lang, cap = x => shift ? x[0].toUpperCase() + x.slice(1) : x;
+  if (lmOn(L)) {                                   // ИИ: что обычно пишут дальше + что пишешь ты
+    const ctx = lmCtx(L, ctxBefore), sc = new Map(), U = UD.w[L] || {};
+    if (ctx.b !== 1) for (const [w, p] of lmNext(ctx)) sc.set(w, p);   // после незнакомого слова не гадаем — пусть будут кнопки
+    for (const k in UD.bi) if (UD.bi[k] >= 2 && k.startsWith(pre)) { const w = k.slice(pre.length); if (!sc.has(w)) sc.set(w, lpWord(ctx, w) ?? -16); }
+    return [...sc].map(([w, p]) => [w, p + 2 * Math.log2(1 + bc(prev, w)) + 0.5 * Math.log2(1 + (U[w] || 0))])
+      .sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => cap(lmWord(L, x[0])));
+  }
+  const out = [];
   for (const k in UD.bi) if (UD.bi[k] >= 2 && k.startsWith(pre)) out.push([k.slice(pre.length), UD.bi[k]]);
-  return out.sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => shift ? x[0][0].toUpperCase() + x[0].slice(1) : x[0]);
+  return out.sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => cap(x[0]));
 }
 
 // ошибки "на слух": безударные гласные и звонкие/глухие (спасиба, извените, сдесь)
@@ -1637,10 +1645,275 @@ function fixRatio(pen, cw, len) {
   return len <= 3 && cw >= 30 ? r * 30 : r;
 }
 
+// =====================================================================
+// ИИ-Т9: своя языковая модель (3-граммы, Кнезер–Ней), обучена на ~35 млн слов живых диалогов
+// (русский) и ~6 млн (английский). Знает, какие слова идут друг за другом, — подсказывает следующее
+// слово с первого дня и исправляет опечатки по смыслу фразы. Всё считается на телефоне, без интернета.
+// =====================================================================
+const LM = {}, LMP = {}, LM_LANGS = ['ru', 'en'];
+function lmVocab(L) {           // тот же порядок слов, что при обучении (номер слова = место в списке + 2)
+  const seen = new Set(), v = [];
+  for (const w of [...DICT[L].split(' '), ...(L === 'en' ? EN_SHORT.split(' ') : []), ...EXTRA[L].split(' ')])
+    if (w && !seen.has(w)) { seen.add(w); v.push(w); }
+  return v;
+}
+function lmParse(L, buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== 'PLM1') return null;
+  const V = dv.getUint32(4, true), n2 = dv.getUint32(8, true), nc3 = dv.getUint32(12, true), n3 = dv.getUint32(16, true);
+  const words = lmVocab(L); if (words.length + 2 !== V) return null;          // словарь поменялся — модель не подходит
+  let o = 28;
+  const take = (T, n) => { o = (o + 3) & ~3; const a = new T(buf, o, n); o += a.byteLength; return a; };
+  const M = { L, V, words, id: new Map(words.map((w, i) => [w, i + 2])),
+    u: take(Uint8Array, V), bow2: take(Uint8Array, V), off2: take(Uint32Array, V + 1), s2: take(Uint16Array, n2), q2: take(Uint8Array, n2),
+    c3: take(Uint32Array, nc3), bow3: take(Uint8Array, nc3), off3: take(Uint32Array, nc3 + 1), s3: take(Uint16Array, n3), q3: take(Uint8Array, n3) };
+  // для поиска похожих слов: длина и «какие буквы есть» у каждого слова
+  const base = L === 'ru' ? 1072 : 97;
+  M.len = new Uint8Array(V); M.mask = new Uint32Array(V);
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i]; let m = 0;
+    for (let j = 0; j < w.length; j++) { const c = w.charCodeAt(j) - base; if (c >= 0 && c < 32) m |= 1 << c; }
+    M.len[i + 2] = w.length; M.mask[i + 2] = m >>> 0;
+  }
+  M.base = base;
+  return M;
+}
+function lmReady(L) {
+  if (!LM_LANGS.includes(L) || MODE === 'settings') return Promise.resolve(null);
+  if (LMP[L]) return LMP[L];
+  return (LMP[L] = new Promise(res => {
+    const go = () => {
+      const b64 = window.LMDATA && LMDATA[L];
+      if (!b64 || typeof DecompressionStream === 'undefined') return res(null);
+      const bin = atob(b64), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      delete LMDATA[L];
+      new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+        .then(buf => { LM[L] = lmParse(L, buf); res(LM[L]); if (LM[L] && L === lang && curWord !== undefined) setWord(curWord); })
+        .catch(() => res(null));
+    };
+    if (window.LMDATA && LMDATA[L]) go();
+    else { const s = document.createElement('script'); s.src = 'lm_' + L + '.js'; s.onload = go; s.onerror = () => res(null); document.head.appendChild(s); }
+  }));
+}
+const lmOn = L => cfg.ai !== false && !!LM[L];
+function lmP2(M, b, w) {
+  for (let i = M.off2[b], e = M.off2[b + 1]; i < e; i++) if (M.s2[i] === w) return -M.q2[i] / 8;
+  return (M.bow2[b] - 128) / 8 - M.u[w] / 8;
+}
+function lmC3(M, a, b) {
+  const k = ((a << 16) | b) >>> 0, c = M.c3; let lo = 0, hi = c.length - 1;
+  while (lo <= hi) { const m = (lo + hi) >> 1, v = c[m]; if (v === k) return m; if (v < k) lo = m + 1; else hi = m - 1; }
+  return -1;
+}
+// log2 вероятности слова (номер id) после контекста
+function lmLp(ctx, w) {
+  const M = ctx.M;
+  if (ctx.i3 >= 0) {
+    for (let j = M.off3[ctx.i3], e = M.off3[ctx.i3 + 1]; j < e; j++) if (M.s3[j] === w) return -M.q3[j] / 8;
+    return (M.bow3[ctx.i3] - 128) / 8 + lmP2(M, ctx.b, w);
+  }
+  return lmP2(M, ctx.b, w);
+}
+const LM_TOK = /[\p{L}\d]+(?:['’-][\p{L}\d]+)*|[.!?…]+|\n/gu;
+// контекст = два слова перед курсором (или «начало фразы»)
+function lmCtx(L, before) {
+  const M = LM[L]; if (!M) return null;
+  const t = before.toLowerCase().replace(/ё/g, 'е').replace(/’/g, "'").match(LM_TOK) || [];
+  const idOf = x => /^[.!?…\n]/.test(x) ? 0 : (M.id.get(x) || 1);
+  const n = t.length, whole = before.length < 60;
+  const b = n ? idOf(t[n - 1]) : 0;
+  let a = null;
+  if (b !== 0) a = n > 1 ? idOf(t[n - 2]) : whole ? 0 : null;
+  return { M, a, b, i3: a !== null ? lmC3(M, a, b) : -1 };
+}
+const lmWord = (L, w) => L === 'en' && (w === 'i' || w.startsWith("i'")) ? 'I' + w.slice(1) : w;
+// кандидаты на следующее слово прямо из таблиц модели
+function lmNext(ctx, lim = 48) {
+  const M = ctx.M, D = dict(M.L), seen = new Set(), out = [];
+  const add = id => {
+    if (id < 2 || seen.has(id)) return; seen.add(id);
+    const w = M.words[id - 2]; if (!D.bad.has(w)) out.push([w, lmLp(ctx, id)]);
+  };
+  if (ctx.i3 >= 0) for (let j = ctx.M.off3[ctx.i3], e = ctx.M.off3[ctx.i3 + 1]; j < e; j++) add(M.s3[j]);
+  for (let j = M.off2[ctx.b], e = Math.min(M.off2[ctx.b + 1], M.off2[ctx.b] + lim); j < e; j++) add(M.s2[j]);
+  return out;
+}
+const lpWord = (ctx, w) => { const id = ctx.M.id.get(w); return id ? lmLp(ctx, id) : null; };
+
+// ---------- «цена» опечатки: насколько вероятно, что хотел написать w, а получилось t (в битах) ----------
+for (const p of ['ий', 'шщ', 'ьъ', 'еэ']) { SOUND[p] = 1; SOUND[p[1] + p[0]] = 1; }
+const ED = [new Float64Array(48), new Float64Array(48), new Float64Array(48)];
+function subC(t, i, c, sp) {
+  const x = t[i], snd = SOUND[x + c] ? 4 : 99;
+  if (sp) return Math.min(sp(i, c), snd);
+  return Math.min(snd, ADJ[x] && ADJ[x].has(c) ? 4 : 9);
+}
+function insC(t, i) {             // в набранном лишняя буква
+  const x = t[i];
+  if (x === '-' || x === "'") return 1;
+  if (x === t[i - 1] || x === t[i + 1]) return 3.5;
+  const A = ADJ[x]; if (A && (A.has(t[i - 1]) || A.has(t[i + 1]))) return 4.5;
+  return 6.5;
+}
+function delC(w, j) {             // в набранном пропущена буква
+  const x = w[j];
+  if (x === '-' || x === "'") return 1;
+  if (x === w[j - 1]) return 3;
+  if (x === 'ь' || x === 'ъ') return 3.5;
+  return 6.5;
+}
+function editCost(t, w, maxC, sp) {
+  const n = t.length, m = w.length;
+  if (n > 40 || m > 40) return Infinity;
+  let p2 = ED[0], p = ED[1], c = ED[2];
+  p[0] = 0; for (let j = 1; j <= m; j++) p[j] = p[j - 1] + delC(w, j - 1);
+  let pmin = 0;
+  for (let i = 1; i <= n; i++) {
+    c[0] = p[0] + insC(t, i - 1); let rmin = c[0];
+    const tc = t[i - 1];
+    for (let j = 1; j <= m; j++) {
+      const wc = w[j - 1];
+      let v = p[j - 1] + (tc === wc ? 0 : subC(t, i - 1, wc, sp));
+      const d = p[j] + insC(t, i - 1); if (d < v) v = d;
+      const e = c[j - 1] + delC(w, j - 1); if (e < v) v = e;
+      if (i > 1 && j > 1 && tc === w[j - 2] && t[i - 2] === wc && tc !== wc) { const f = p2[j - 2] + AIT.tr; if (f < v) v = f; }
+      c[j] = v; if (v < rmin) rmin = v;
+    }
+    if (rmin > maxC && pmin > maxC) return Infinity;   // перестановка букв дотягивается через строку
+    pmin = rmin;
+    const tmp = p2; p2 = p; p = c; c = tmp;
+  }
+  return p[m];
+}
+const popc = x => { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; };
+// где на самом деле был палец: если слово набрано тапами — цена замены буквы зависит от расстояния до клавиши
+function spatialFor(t) {
+  if (!tapBuf.length || tapBuf.length !== t.length) return null;
+  for (let i = 0; i < t.length; i++) if (norm(tapBuf[i].k || '') !== t[i]) return null;
+  const C = {};
+  for (const k of keysEl.querySelectorAll('.k.ch')) { const r = rectOf(k); C[norm(k.dataset.k)] = [r.left + r.width / 2, r.top + r.height / 2, r.width]; }
+  return (i, c) => {
+    const p = tapBuf[i], kc = C[c], kt = C[t[i]];
+    if (!kc || !kt) return 9;
+    const w2 = kt[2] * kt[2];
+    const dc = ((p.x - kc[0]) ** 2 + ((p.y - kc[1]) * .8) ** 2) / w2, dt = ((p.x - kt[0]) ** 2 + ((p.y - kt[1]) * .8) ** 2) / w2;
+    return Math.max(1, Math.min(12, 1 + 2.9 * (dc - dt)));
+  };
+}
+// насколько слово вне словаря модели вероятно (по большому словарю)
+function lpKnown(L, M, cw) {
+  if (!M.kScale) {                                 // переводим счётчики большого словаря в шкалу модели
+    const B = big(L); let s = 0, n = 0;
+    if (B) for (let i = 30000; i < Math.min(M.words.length, 34000); i += 7) { const c = B.cm.get(M.words[i]); if (c) { s += -M.u[i + 2] / 8 - Math.log2(c); n++; } }
+    M.kScale = n ? s / n : -30;
+  }
+  return Math.log2(Math.max(cw, 1)) + M.kScale - 1.5;
+}
+const AIT = { rwTh: 7, rwCost: 4.6, gap: 0.5, floor: -27, cwCap: 3000, rkTh: 8, ratio: 300, tr: 3.5 };
+// похожие слова и их «баллы»: вероятность в контексте минус цена опечатки
+function aiCands(L, lw, ctx, U, prev, n) {
+  const M = ctx.M, D = dict(L), T = lw.length, sp = spatialFor(lw);
+  const maxC = T <= 3 ? 5 : T === 4 ? 7.5 : T <= 6 ? 10 : 13, dl = T <= 4 ? 1 : 2, dm = T <= 4 ? 1 : 2;
+  let mt = 0; for (let j = 0; j < T; j++) { const c = lw.charCodeAt(j) - M.base; if (c >= 0 && c < 32) mt |= 1 << c; }
+  mt >>>= 0;
+  const out = [];
+  const consider = (w, id) => {
+    const cost = editCost(lw, w, maxC, sp); if (cost === Infinity || cost === 0) return;
+    const lp = id ? lmLp(ctx, id) : -19;
+    out.push([w, lp - cost + 0.8 * Math.log2(1 + (U[w] || 0)) + 1.2 * Math.log2(1 + bc(prev, w)), cost]);
+  };
+  for (let id = 2; id < M.V; id++) {
+    const ln = M.len[id]; if (ln < T - dl || ln > T + dl) continue;
+    const mw = M.mask[id];
+    if (popc((mw & ~mt) >>> 0) > dm || popc((mt & ~mw) >>> 0) > dm) continue;
+    const w = M.words[id - 2]; if (D.bad.has(w)) continue;
+    consider(w, id);
+  }
+  for (const w in U) if (U[w] >= 2 && !M.id.has(w) && Math.abs(w.length - T) <= dl) consider(w, 0);
+  // пропущенный пробел: «всмысле» → «в смысле»
+  if (T >= 5) for (let k = 1; k < T - 1; k++) {
+    const a = lw.slice(0, k), b = lw.slice(k), ia = M.id.get(a), ib = M.id.get(b);
+    if (!ia || !ib || (k === 1 && !/[вксуояиаi]/.test(a)) || D.bad.has(a) || D.bad.has(b)) continue;
+    const c2 = { M, a: ctx.b, b: ia, i3: ctx.b !== undefined ? lmC3(M, ctx.b, ia) : -1 };
+    out.push([a + ' ' + b, lmLp(ctx, ia) + lmLp(c2, ib) - 4, 4]);
+  }
+  return out.sort((x, y) => y[1] - x[1]).slice(0, n);
+}
+// частые ошибки, которые встречаются даже в текстах (поэтому модель считает их словами)
+const RU_FIX = { 'здраствуйте': 'здравствуйте', 'здраствуй': 'здравствуй', 'извените': 'извините', 'вообщем': 'в общем', 'впринципе': 'в принципе',
+  'вкратце': 'вкратце', 'щас': 'щас', 'расчитывать': 'рассчитывать', 'обьяснить': 'объяснить', 'подьезд': 'подъезд', 'компания': 'компания',
+  'сдесь': 'здесь', 'зделать': 'сделать', 'зделал': 'сделал', 'ложить': 'класть', 'симпотичный': 'симпатичный', 'сдраствуйте': 'здравствуйте',
+  'вобщем': 'в общем', 'вкраце': 'вкратце', 'итак': 'итак', 'карова': 'корова', 'потомучто': 'потому что', 'чтоли': 'что ли', 'тоесть': 'то есть' };
+for (const w in RU_FIX) if (RU_FIX[w] === w || w === 'ложить') delete RU_FIX[w];
+function computeSugAI(word, lw, L, ctx) {
+  const D = dict(L), U = UD.w[L] || {}, mine = U[lw] || 0, M = ctx.M;
+  // дописывание: частые по словарю + твои + то, что модель ждёт в этом месте
+  const pool = new Set();
+  let n = 0;
+  for (const w of D.words) { if (n >= 10) break; if (w.length > lw.length && w.startsWith(lw) && !D.bad.has(w)) { pool.add(w); n++; } }
+  for (const w in U) if (w.length > lw.length && w.startsWith(lw)) pool.add(w);
+  for (const [w] of lmNext(ctx, 400)) if (w.length > lw.length && w.startsWith(lw)) pool.add(w);
+  const sc = w => (lpWord(ctx, w) ?? -19) + 1.3 * Math.log2(1 + (U[w] || 0)) + 1.5 * Math.log2(1 + bc(prevWord, w));
+  const comps = [...pool].map(w => [w, sc(w)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+  // само набранное слово: настоящее ли и насколько уместно здесь
+  const safe = mine >= 2 || D.safe.has(lw) || D.bad.has(lw) || /['’-]/.test(lw);
+  const cw = safe ? 1e9 : countOf(L, lw);
+  const idT = M.id.get(lw);
+  let sT = idT ? lmLp(ctx, idT) : cw ? lpKnown(L, M, cw) : null;
+  if (sT !== null) sT += 0.8 * Math.log2(1 + mine) + 1.2 * Math.log2(1 + bc(prevWord, lw));
+  let fixes = [], autoFix = null, forced = null;
+  const look = !safe && lw.length >= 2 && (cw < AIT.cwCap || (sT !== null && sT < -17));
+  if (look) {
+    const cand = aiCands(L, lw, ctx, U, prevWord, 6);
+    fixes = cand.map(x => x[0]);
+    const best = cand[0];
+    if (best && lw.length >= 3 && !(lw.length === 3 && best[2] > 4.5)) {
+      if (sT === null) {                         // такого слова нет: берём самое вероятное похожее
+        const second = cand[1];
+        if (best[1] >= AIT.floor && (!second || best[1] - second[1] >= AIT.gap || best[2] <= 3.5)) autoFix = best[0];
+      } else if (!idT) {                         // редкое слово из большого словаря (часто это и есть опечатка из субтитров)
+        if (best[1] - sT >= AIT.rkTh) autoFix = best[0];
+      } else if (best[2] <= AIT.rwCost && best[1] - sT >= AIT.rwTh && lw.length >= 4) autoFix = best[0];   // слово есть, но здесь явно не к месту
+    }
+    if (!autoFix && sT !== null && lw.length >= 3) {   // частая ошибка («teh», «здраствуйте»): похожее слово в разы частее и здесь уместнее
+      const lim = lw.length >= 7 ? 6.6 : AIT.rwCost; let g = null;
+      for (const x of cand) if (x[2] <= lim && x[1] > sT && countOf(L, x[0]) >= AIT.ratio * Math.max(cw, 1) && (!g || x[1] > g[1])) g = x;
+      if (g) autoFix = g[0];
+    }
+  }
+  if (L === 'ru' && RU_FIX[lw]) { autoFix = RU_FIX[lw]; fixes = fixes.filter(w => w !== autoFix); }
+  if (L === 'en' && EN_FIX[lw] && word !== EN_FIX[lw]) { forced = EN_FIX[lw]; fixes = [forced, ...fixes]; autoFix = null; }
+  const valid = !autoFix && !forced;
+  const myComp = comps.find(w => (U[w] || 0) >= 2);
+  const raw = !valid ? [forced || autoFix, word, ...(myComp ? [myComp] : []), ...fixes, ...comps]
+    : (sT === null || !idT) && fixes.length ? [word, ...fixes.slice(0, 2), ...comps]
+    : [word, ...comps];
+  const fix = forced ? (word === word.toUpperCase() && word.length > 1 ? forced.toUpperCase() : forced)
+    : autoFix ? matchCase(word, lmWord(L, autoFix)) : null;
+  const seen = new Set(), list = [];
+  for (const w0 of raw) {
+    if (!w0) continue;
+    const w = w0 === word ? w0 : lmWord(L, w0);
+    const c = w === word ? w : w0 === forced ? (fix || w) : matchCase(word, w);
+    const key = c.toLowerCase();
+    if (!seen.has(key)) { seen.add(key); list.push(c); }
+    if (list.length === 3) break;
+  }
+  return { list, fix };
+}
+
+function lmWarm() { if (MODE || cfg.ai === false) return; for (const l of myLangs()) if (LM_LANGS.includes(l)) lmReady(l); }
+setTimeout(() => (window.requestIdleCallback || setTimeout)(lmWarm), 400);
 function computeSug(word) {
   const lw = word.toLowerCase().replace(/ё/g, 'е');
   const L = /[а-я]/.test(lw) ? 'ru' : /[a-z]/.test(lw) ? 'en' : null;
   if (!L || typeof DICT === 'undefined' || !HAS_DICT(lang)) return { list: [], fix: null };
+  if (cfg.ai !== false && !LM[L] && LM_LANGS.includes(L)) lmReady(L);   // язык добавили на ходу — подгрузим модель
+  if (lmOn(L)) {                                   // умный Т9 — смотрит на слова перед курсором
+    const bf = ctxBefore.toLowerCase().endsWith(word.toLowerCase()) ? ctxBefore.slice(0, ctxBefore.length - word.length) : ctxBefore;
+    return computeSugAI(word, lw, L, lmCtx(L, bf));
+  }
   const D = dict(L), r = D.rank.get(lw), U = UD.w[L] || {}, mine = U[lw] || 0;
   // слово, которое ты сам написал 2+ раза, — уже не опечатка
   let valid = r !== undefined || mine >= 2;
@@ -3891,7 +4164,7 @@ const FONTS = [
 ];
 
 let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
-  lite: false, blur: 0, cblur: 55, see: 65, langs: ['ru', 'en'], caps: true, lay: {}, vib: 'mid', oh: 292, ofs: 100, ogp: 100, osx: 0, oset: false, navx: 0, learn: true, predict: true, sound: 'off', vol: 60,
+  lite: false, blur: 0, cblur: 55, see: 65, langs: ['ru', 'en'], caps: true, lay: {}, vib: 'mid', ai: true, oh: 292, ofs: 100, ogp: 100, osx: 0, oset: false, navx: 0, learn: true, predict: true, sound: 'off', vol: 60,
   eggs: true, sched: false, from: 21, to: 7, one: 'off',
   calc: true, translit: false, incog: false, gest: true, live: 'off', adapt: true, tilt: false, words: true, lastSnd: 'click',
   phr: ['Скоро буду!', 'Ок, договорились 👍', 'Перезвоню позже', 'Спасибо!'] };
@@ -4029,6 +4302,7 @@ function renderSettings() {
     `<div class="tgr" data-tg="sugg"><div>Подсказки слов<small>полоска над клавиатурой</small></div><div class="tg ${cfg.sugg ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="swipe"><div>Свайп-набор<small>веди пальцем по буквам</small></div><div class="tg ${cfg.swipe ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="autofix"><div>Автозамена<small>исправляет опечатки по пробелу</small></div><div class="tg ${cfg.autofix ? 'on' : ''}"></div></div>`
+    + `<div class="tgr" data-tg="ai"><div>Умный Т9 ✨<small>ИИ на телефоне: смотрит на предыдущие слова, без интернета</small></div><div class="tg ${cfg.ai !== false ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="predict"><div>Следующее слово<small>подсказывает после пробела</small></div><div class="tg ${cfg.predict ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="calc"><div>Калькулятор в тексте 🧮<small>пишешь «90*3» — сверху видно ответ</small></div><div class="tg ${cfg.calc ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="translit"><div>Транслит<small>на английской раскладке: privet → привет</small></div><div class="tg ${cfg.translit ? 'on' : ''}"></div></div>`
@@ -4149,6 +4423,7 @@ setPanel.addEventListener('click', e => {
     if (tg.dataset.tg === 'digits') { lastSig = ''; render(); }
     if (tg.dataset.tg === 'snow' || tg.dataset.tg === 'lite') { applySnow(); applyLive(true); }
     if (tg.dataset.tg === 'incog') applyIncog();
+    if (tg.dataset.tg === 'ai') { if (cfg.ai !== false) lmWarm(); setWord(curWord); }
     if (tg.dataset.tg === 'caps' && cfg.caps === false && shift === 1) { shift = 0; applyCase(); }
     if (tg.dataset.tg === 'tilt' || tg.dataset.tg === 'lite') applyTilt();
     if (tg.dataset.tg === 'calc' || tg.dataset.tg === 'translit') setWord(curWord);
