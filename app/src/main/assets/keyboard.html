@@ -1469,14 +1469,14 @@ function applyCase() {
 const topEl = $('top');
 const tr = { on: false, buf: '', to: 'en', id: 0, out: '', outFor: null, status: '', t: 0, req: {}, wantCommit: false };
 const OUT = {
-  type(t) { if (ph.on) { ph.q += t; phChanged(); return; } if (es.on) { es.q += t; esChanged(); return; } if (fancy && !tr.on) t = fancyMap(t, fancy); if (!tr.on) track(t); lastCorr = null; if (aiUndo) aiHide(); if (swipeAlt && !t.trim()) swipeAlt = null; if (tr.on) { tr.buf += t; trChanged(); } else A.type(t); },
-  backspace() { if (ph.on) { ph.q = Array.from(ph.q).slice(0, -1).join(''); phChanged(); return; } if (!tr.on) tail = Array.from(tail).slice(0, -1).join(''); if (es.on) { es.q = Array.from(es.q).slice(0, -1).join(''); esChanged(); return; } if (aiUndo) aiHide(); if (tr.on) { tr.buf = Array.from(tr.buf).slice(0, -1).join(''); trChanged(); } else A.backspace(); },
+  type(t) { if (ph.on) { ph.q += t; phChanged(); return; } if (es.on) { es.q += t; esChanged(); return; } if (fancy && !tr.on) t = fancyMap(t, fancy); if (!tr.on) track(t); lastCorr = null; if (aiUndo) aiHide(); if (swipeAlt && !t.trim()) swipeAlt = null; if (tr.on) { tr.buf += t; trChanged(); } else { locEdit(0, t); A.type(t); } },
+  backspace() { if (ph.on) { ph.q = Array.from(ph.q).slice(0, -1).join(''); phChanged(); return; } if (!tr.on) tail = Array.from(tail).slice(0, -1).join(''); if (es.on) { es.q = Array.from(es.q).slice(0, -1).join(''); esChanged(); return; } if (aiUndo) aiHide(); if (tr.on) { tr.buf = Array.from(tr.buf).slice(0, -1).join(''); trChanged(); } else { locEdit(1, ''); A.backspace(); } },
   enter() { if (ph.on) { phSave(); return; } if (es.on) { esPick(es.res[0]); return; } if (!tr.on) track('\n'); lastCorr = null; if (tr.on) trCommit(); else A.enter(); },
   replace(len, text) {
     if (es.on || ph.on) return;
     if (!tr.on) { tail = tail.slice(0, Math.max(0, tail.length - len)); track(text, true); }
     if (tr.on) { tr.buf = tr.buf.slice(0, tr.buf.length - len) + text; trChanged(); }
-    else if (A.replaceWord) A.replaceWord(len, text);
+    else if (A.replaceWord) { locEdit(len, text); A.replaceWord(len, text); }
   },
 };
 
@@ -1844,7 +1844,11 @@ function aiCands(L, lw, ctx, U, prev, n) {
 const RU_FIX = { 'здраствуйте': 'здравствуйте', 'здраствуй': 'здравствуй', 'извените': 'извините', 'вообщем': 'в общем', 'впринципе': 'в принципе',
   'вкратце': 'вкратце', 'щас': 'щас', 'расчитывать': 'рассчитывать', 'обьяснить': 'объяснить', 'подьезд': 'подъезд', 'компания': 'компания',
   'сдесь': 'здесь', 'зделать': 'сделать', 'зделал': 'сделал', 'ложить': 'класть', 'симпотичный': 'симпатичный', 'сдраствуйте': 'здравствуйте',
-  'вобщем': 'в общем', 'вкраце': 'вкратце', 'итак': 'итак', 'карова': 'корова', 'потомучто': 'потому что', 'чтоли': 'что ли', 'тоесть': 'то есть' };
+  'вобщем': 'в общем', 'вкраце': 'вкратце', 'итак': 'итак', 'карова': 'корова', 'потомучто': 'потому что', 'чтоли': 'что ли', 'тоесть': 'то есть',
+  'незнаю': 'не знаю', 'нехочу': 'не хочу', 'немогу': 'не могу', 'небуду': 'не буду', 'небыло': 'не было', 'непонял': 'не понял', 'непоняла': 'не поняла',
+  'ненадо': 'не надо', 'незнал': 'не знал', 'незнала': 'не знала', 'незачто': 'не за что', 'покачто': 'пока что', 'темболее': 'тем более', 'врятли': 'вряд ли',
+  'чтото': 'что-то', 'ктото': 'кто-то', 'както': 'как-то', 'какойто': 'какой-то', 'изза': 'из-за', 'досвидания': 'до свидания', 'кароче': 'короче',
+  'пожалуста': 'пожалуйста', 'прийдется': 'придется' };
 for (const w in RU_FIX) if (RU_FIX[w] === w || w === 'ложить') delete RU_FIX[w];
 function computeSugAI(word, lw, L, ctx) {
   const D = dict(L), U = UD.w[L] || {}, mine = U[lw] || 0, M = ctx.M;
@@ -1973,7 +1977,19 @@ function computeSug(word) {
   return { list, fix };
 }
 let ctxBefore = '';
-function onWord(w, p, before) { if (before !== undefined) ctxBefore = before; if (!w && tapBuf.length > 1) tapBuf = []; if (!tr.on && !es.on && !ph.on) { prevWord = p || ''; setWord(w); } }
+// Android присылает набранное слово с задержкой ~50 мс. Ведём и свою копию текста перед курсором:
+// если пробел нажали раньше, чем пришёл ответ, Т9 возьмёт слово целиком, а не обрезок
+let loc = '', locT = 0;
+const locTail = n => { for (let i = 0; i <= n && i <= loc.length; i++) if (loc.slice(0, loc.length - i).slice(-40) === ctxBefore.slice(-40)) return i; return -1; };
+function locEdit(del, add) { loc = (del ? loc.slice(0, Math.max(0, loc.length - del)) : loc) + add; if (loc.length > 200) loc = loc.slice(-120); locT = performance.now(); }
+function syncWord() {
+  if (!sugOn || fancy || tr.on || es.on || ph.on || !ctxBefore || performance.now() - locT > 300) return;
+  if (locTail(8) < 1) return;                      // не отстаёт или поле живёт своей жизнью — не трогаем
+  const w = (loc.match(/[\p{L}'-]+$/u) || [''])[0]; if (!w || w === curWord) return;
+  const pm = loc.slice(0, loc.length - w.length).match(/([\p{L}'-]+)[ ,;:]+$/u);
+  ctxBefore = loc.slice(-64); prevWord = pm ? pm[1] : ''; setWord(w);
+}
+function onWord(w, p, before) { if (before !== undefined) { ctxBefore = before; if (performance.now() - locT > 300 || locTail(8) < 0) loc = before; } if (!w && tapBuf.length > 1) tapBuf = []; if (!tr.on && !es.on && !ph.on) { prevWord = p || ''; setWord(w); } }
 let stripExtra = '';
 function setWord(w) {
   if (w.toLowerCase() !== noFix) noFix = '';
@@ -2057,6 +2073,7 @@ $('sugg').addEventListener('click', e => {
 });
 // пробел: если слово с опечаткой — заменяем на исправленное
 function pressSpace() {
+  syncWord();
   if (fixTarget && curWord && fixTarget !== curWord) {
     const orig = curWord, fixed = fixTarget;
     touchCommit(orig, fixed);
@@ -3536,6 +3553,7 @@ function deleteWord() {
   const n = m && m[0] ? Array.from(m[0]).length : 0;
   if (!n) { A.backspace(); return; }
   const units = m[0].length;
+  locEdit(units, ''); locT = 0;
   if (A.replaceWord) A.replaceWord(units, ''); else for (let i = 0; i < n; i++) A.backspace();
   ctxBefore = ctxBefore.slice(0, ctxBefore.length - units);
   tail = '';
@@ -3559,7 +3577,7 @@ window.addEventListener('pointermove', e => {
   const dx = Math.trunc((e.clientX - s.cx) / CUR_X), dy = Math.trunc((e.clientY - s.cy) / CUR_Y);
   if (!dx && !dy) return;
   s.cx += dx * CUR_X; s.cy += dy * CUR_Y;
-  if (A.moveCursor) A.moveCursor(dx, dy);
+  if (A.moveCursor) (locT = 0, A).moveCursor(dx, dy);
   A.haptic();
 });
 
@@ -3751,7 +3769,7 @@ function edDo(a) {
   if (a === 'sel') { edSel = !edSel; edRender(); return; }
   if (a === 'up' || a === 'down' || a === 'left' || a === 'right') {
     const dx = a === 'left' ? -1 : a === 'right' ? 1 : 0, dy = a === 'up' ? -1 : a === 'down' ? 1 : 0;
-    if (A.moveSel) A.moveSel(dx, dy, edSel); else if (A.moveCursor) A.moveCursor(dx, dy);
+    if (A.moveSel) { locT = 0; A.moveSel(dx, dy, edSel); } else if (A.moveCursor) (locT = 0, A).moveCursor(dx, dy);
     return;
   }
   if (a === 'bksp') { OUT.backspace ? OUT.backspace() : press('bksp'); return; }
